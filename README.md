@@ -154,4 +154,31 @@ Isi pesan dengan `#timeout`, `#kuota`, atau `#error` untuk menguji jalur gagal. 
 
 ## Gen AI Roemah Craft
 
+Asisten Roemah Craft mengelompokkan pesan pelanggan agar admin dapat menangani pertanyaan produk, pemesanan, keluhan, dan informasi usaha. Pertanyaan produk mencari rujukan katalog dan FAQ. Keluhan dari kanal terintegrasi masuk ke inbox pemilik, dengan model sentimen positif dan negatif sebagai informasi tambahan.
+
+### Sumber data dan model
+
+| Sumber | Penggunaan |
+|---|---|
+| [Dataset intent](ai/intent_roemah_craft.csv) dan [dataset sentimen](ai/sentimen_roemah_craft.csv) | Contoh pesan simulasi yang disusun Bimo untuk pelatihan dan pengujian. |
+| [Katalog simulasi tim](backend/data/sim/items.json), [FAQ](ai/faq.json), dan Project Plan | Rujukan produk dan informasi usaha untuk jawaban asisten. Harga katalog adalah contoh simulasi. |
+| [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) dan [FAISS](https://github.com/facebookresearch/faiss) | Embedding dan pencarian vektor katalog/FAQ. |
+| [Dependensi API](ai/requirements.txt) dan [dependensi retrieval](ai/requirements-rag.txt) | Daftar library yang digunakan untuk serving dan pencarian semantik. |
+
+### Perbandingan dan hasil evaluasi
+
+Konfigurasi Naive Bayes dibandingkan dengan macro-F1 validasi silang lima lipatan terstratifikasi pada data latih simulasi. Berikut pengaruh perubahan fitur dan smoothing pada model intent.
+
+| Fitur | Alpha | Macro-F1 validasi | Macro-F1 uji |
+|---|---:|---:|---:|
+| Unigram | 1 | 0.799 | 1.000 |
+| Unigram + bigram | 1 | 0.782 | 1.000 |
+| Unigram | 2 | 0.819 | 1.000 |
+
+Unigram dengan alpha 2 dipilih karena mendapat macro-F1 validasi tertinggi. Dibandingkan unigram alpha 1, kenaikannya 0.020. Data latih intent berisi 56 contoh, masing-masing 14 per kelas. Data latih sentimen berisi 20 contoh, masing-masing 10 per kelas. Keduanya memakai prior seragam tanpa resampling.
+
+Pada split uji simulasi, model intent mencapai macro-F1 1.000 pada 8 pesan dan model sentimen mencapai macro-F1 1.000 pada 4 pesan. Beberapa skenario uji dipakai dalam iterasi pengembangan. Angka ini menggambarkan sampel simulasi kecil dan belum mengukur performa pada pesan pelanggan Roemah Craft.
+
+Pengujian lokal melalui `/chat` mencatat 108/108 skenario regresi dan 12/12 pertanyaan di luar konteks yang ditolak dengan sopan. Rincian skenario dan pengujian ada di [Skenario_Uji.csv](ai/Skenario_Uji.csv) dan [uji_ai.py](ai/uji_ai.py).
+
 Panduan menjalankan layanan AI bersama website tersedia di [AI-LOKAL.md](AI-LOKAL.md). Lihat [evaluasi model](ai/Evaluasi_Bimo.md) dan [bukti tugas Gen AI](BUKTI-TUGAS-BIMO.md).
