@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body { @apply bg-cream-100 font-sans text-sm text-plum-900 antialiased; font-variant-numeric: tabular-nums; }
+  h1, h2 { @apply font-display font-normal text-wine-700; }
+  h1 { @apply text-[26px] leading-[1.15] tracking-tight md:text-[32px]; }
+  h2 { @apply text-xl leading-[1.2] md:text-2xl; }
+  :focus-visible { @apply outline-none shadow-ring; }
+}
+
+@layer components {
+  .btn { @apply inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium transition duration-200 active:scale-[.98] disabled:cursor-not-allowed disabled:opacity-45; }
+  .btn-sm { @apply h-9 px-4 text-[13px]; }
+  .btn-primary { @apply btn bg-wine-600 text-white hover:bg-wine-700 active:bg-wine-800; }
+  .btn-ghost { @apply btn border border-line bg-white text-plum-900 hover:bg-wine-100; }
+  .btn-outline { @apply btn border border-wine-600 text-wine-600 hover:bg-wine-100; }
+  .btn-danger { @apply btn bg-bad-fg text-white hover:opacity-90; }
+  .input { @apply h-11 w-full rounded-md border border-line bg-white px-3.5 text-sm text-plum-900 placeholder:text-plum-500 transition hover:border-wine-400 focus:border-wine-500 focus:outline-none focus:shadow-ring disabled:bg-cream-200 disabled:text-plum-300; }
+  .input-error { @apply border-bad-icon; }
+  .label { @apply mb-1.5 block text-[13px] font-medium; }
+  .card { @apply rounded-lg border border-line-subtle bg-white p-5 shadow-xs md:p-6; }
+  /* Label kecil kapital. Jangan pakai nama "overline": bentrok dengan utility Tailwind (garis di atas teks) */
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[.08em] text-plum-500; }
+  .chip { @apply inline-flex h-8 items-center rounded-full border border-line bg-white px-3.5 text-[13px] font-medium transition hover:bg-wine-100; }
+  .chip-on { @apply border-wine-600 bg-wine-600 text-white hover:bg-wine-700; }
+  .th { @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-[.04em] text-plum-500; }
+  .td { @apply px-4 py-3; }
+}
+
+@keyframes shimmer { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.skeleton { background: linear-gradient(90deg, #F9E6EC 25%, #FDF2F6 50%, #F9E6EC 75%); background-size: 200% 100%; animation: shimmer 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none } .btn { transition: none } }
+
+/* Scrollbar tipis & gelap untuk sidebar wine (ganti scrollbar putih bawaan) */
+.scrollbar-sidebar { scrollbar-width: thin; scrollbar-color: rgba(249, 230, 236, 0.25) transparent; }
+.scrollbar-sidebar::-webkit-scrollbar { width: 6px; }
+.scrollbar-sidebar::-webkit-scrollbar-track { background: transparent; }
+.scrollbar-sidebar::-webkit-scrollbar-thumb { background: rgba(249, 230, 236, 0.25); border-radius: 9999px; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
