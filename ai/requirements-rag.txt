@@ -1,0 +1,4 @@
+faiss-cpu==1.16.0
+onnxruntime==1.32.0
+tokenizers>=0.22,<0.24
+numpy>=1.25,<3

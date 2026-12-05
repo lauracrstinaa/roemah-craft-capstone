@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asisten Roemah Craft</title>
+<style>
+:root{font-family:system-ui,sans-serif;color:#2f2429;background:#fcf4ef}
+*{box-sizing:border-box}
+body{margin:0}
+header,main{max-width:780px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-family:Georgia,serif;font-size:1.5rem;font-weight:bold;color:#852849}
+a{color:#852849}
+main{padding-top:10px}
+h1{font:clamp(2.1rem,6vw,3.5rem)/1.05 Georgia,serif;margin:0 0 10px}
+.intro{color:#63535a;margin-bottom:24px}
+section{background:white;border:1px solid #eadbdc;border-radius:20px;box-shadow:0 12px 35px #6e354410;padding:clamp(16px,4vw,28px)}
+.controls,.examples,.actions{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid #e8cbd5;background:#fff7fa;color:#70213f;padding:9px 14px;border-radius:10px}
+button:hover{background:#f9e5ec}
+button[aria-pressed=true],button[type=submit]{background:#852849;color:white;border-color:#852849}
+button:disabled{opacity:.6;cursor:wait}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid #a64d6d;outline-offset:3px}
+#messages{list-style:none;padding:0;margin:16px 0;display:grid;gap:10px;max-height:45vh;overflow:auto}
+#messages:empty{margin:16px 0 0}
+#messages li{padding:11px 14px;border-radius:14px;background:#f9f1ed;max-width:90%;overflow-wrap:anywhere;white-space:pre-wrap}
+#messages .user{justify-self:end;background:#f8e2ec}
+label{display:block;margin:14px 0 6px;font-weight:650}
+textarea{width:100%;min-height:78px;resize:vertical;padding:10px;border:1px solid #987d88;border-radius:10px;font:inherit}
+.examples{margin-top:10px}
+.actions{margin-top:14px;align-items:center}
+#status{font-size:.9rem;color:#6d4556}
+</style>
+</head>
+<body>
+<header><span class="brand">Roemah Craft</span><a href="/docs">Dokumentasi API</a></header>
+<main>
+<h1>Asisten Roemah Craft</h1>
+<p class="intro">Demo lokal dengan model berbasis data simulasi.</p>
+<section aria-label="Coba asisten">
+<div class="controls" aria-label="Pilih fitur">
+<button type="button" data-mode="intent" aria-pressed="true">Chat pelanggan</button>
+<button type="button" data-mode="sentiment" aria-pressed="false">Cek sentimen</button>
+</div>
+<ol id="messages" role="log" aria-label="Riwayat demo"></ol>
+<form>
+<label for="text">Pertanyaan pelanggan</label>
+<textarea id="text" maxlength="2000" required placeholder="Tulis pertanyaanmu…"></textarea>
+<div class="examples" aria-label="Contoh teks"></div>
+<div class="actions"><button type="submit">Kirim</button><span id="status" role="status"></span></div>
+</form>
+</section>
+</main>
+<script>
+const modes = {
+  intent: {label: 'Pertanyaan pelanggan', placeholder: 'Tulis pertanyaanmu…', samples: ['Halo, Kak!', 'Kak, gimana cara pesan buket custom?']},
+  sentiment: {label: 'Ulasan pelanggan', placeholder: 'Tulis ulasan pelanggan…', samples: ['Buketnya cantik dan adminnya ramah.', 'Buket datang rusak dan kemasannya sobek.']}
+};
+const form = document.querySelector('form');
+const input = document.querySelector('#text');
+const status = document.querySelector('#status');
+const messages = document.querySelector('#messages');
+const toggles = [...document.querySelectorAll('[data-mode]')];
+const submit = form.querySelector('button[type=submit]');
+let active = 'intent';
+
+function selectMode(mode) {
+  active = mode;
+  for (const button of toggles) button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
+  const {label, placeholder, samples} = modes[mode];
+  form.querySelector('label').textContent = label;
+  input.placeholder = placeholder;
+  input.value = '';
+  status.textContent = '';
+  messages.replaceChildren();
+  form.querySelector('.examples').replaceChildren(...samples.map(sample => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = sample;
+    button.onclick = () => { input.value = sample; input.focus(); };
+    return button;
+  }));
+}
+
+function appendMessage(kind, text) {
+  const row = document.createElement('li');
+  row.className = kind;
+  row.textContent = text;
+  messages.append(row);
+  messages.scrollTop = messages.scrollHeight;
+}
+
+for (const button of toggles) button.onclick = () => {
+  if (active !== button.dataset.mode) selectMode(button.dataset.mode);
+};
+selectMode(active);
+form.onsubmit = async event => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) { status.textContent = 'Isi teks terlebih dahulu.'; return; }
+  const mode = active;
+  submit.disabled = true;
+  input.readOnly = true;
+  for (const button of toggles) button.disabled = true;
+  status.textContent = 'Memproses…';
+  try {
+    const response = await fetch('/predict-' + mode, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({text}),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!response.ok) throw new Error('Request failed');
+    const result = await response.json();
+    appendMessage('user', text);
+    if (mode === 'intent') {
+      appendMessage('assistant', result.reply + (result.intent ? '\nKategori: ' + result.intent.replaceAll('_', ' ') : ''));
+    } else {
+      appendMessage('assistant', result.sentiment ? 'Sentimen: ' + result.sentiment : 'Sentimen belum bisa dikenali. Coba ulasan yang lebih lengkap.');
+    }
+    input.value = '';
+    status.textContent = '';
+  } catch {
+    status.textContent = 'Layanan belum merespons. Coba kirim ulang.';
+  } finally {
+    submit.disabled = false;
+    input.readOnly = false;
+    for (const button of toggles) button.disabled = false;
+    input.focus();
+  }
+};
+</script>
+</body>
+</html>

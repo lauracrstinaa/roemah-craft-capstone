@@ -1,0 +1,65 @@
+﻿teks,intent,sumber,split
+Ada buket artificial ukuran L?,informasi_produk,simulasi,latih
+Buket wisuda tersedia warna apa?,informasi_produk,simulasi,latih
+Berapa harga bunga mawar satuan?,informasi_produk,simulasi,latih
+Buket snack isinya apa saja?,informasi_produk,simulasi,latih
+Ada rangkaian bunga warna pastel?,informasi_produk,simulasi,latih
+Ukuran buket cokelat yang besar berapa?,informasi_produk,simulasi,latih
+Buket ready stock hari ini ada apa?,informasi_produk,simulasi,latih
+Ada buket untuk hadiah ulang tahun?,informasi_produk,simulasi,latih
+Apakah bunganya asli atau sintetis?,informasi_produk,simulasi,latih
+Isi satu buket ada berapa tangkai?,informasi_produk,simulasi,latih
+Harga varian buket paling kecil berapa?,informasi_produk,simulasi,uji
+Buket ini sudah termasuk kartu ucapan?,informasi_produk,simulasi,uji
+Gimana cara pesan buket custom?,cara_pemesanan,simulasi,latih
+Aku mau order lewat mana ya?,cara_pemesanan,simulasi,latih
+Apa saja data yang diperlukan untuk memesan?,cara_pemesanan,simulasi,latih
+Kalau mau booking dekorasi langkahnya gimana?,cara_pemesanan,simulasi,latih
+Bisa pesan lewat WhatsApp?,cara_pemesanan,simulasi,latih
+"Mau pre-order untuk Sabtu, mulai dari mana?",cara_pemesanan,simulasi,latih
+Cara bayar DP pesanan bagaimana?,cara_pemesanan,simulasi,latih
+Kalau beli dari toko online caranya apa?,cara_pemesanan,simulasi,latih
+Perlu pesan berapa hari sebelumnya?,cara_pemesanan,simulasi,latih
+Bisa bantu proses pesanan untuk besok?,cara_pemesanan,simulasi,latih
+Kalau mau order dengan desain sendiri harus kirim apa?,cara_pemesanan,simulasi,uji
+Apa langkah pertama untuk memesan secara online?,cara_pemesanan,simulasi,uji
+Buket yang datang beda warna dari pesanan.,keluhan,simulasi,latih
+Paket saya belum datang padahal sudah lewat jadwal.,keluhan,simulasi,latih
+Aksesori yang saya pesan tidak ikut dikirim.,keluhan,simulasi,latih
+Bunganya rusak saat paket dibuka.,keluhan,simulasi,latih
+Isi buket tidak sesuai foto yang disepakati.,keluhan,simulasi,latih
+Pesanan saya tertukar dengan punya orang lain.,keluhan,simulasi,latih
+Nama di kartu ucapan salah cetak.,keluhan,simulasi,latih
+Buketnya penyok setelah sampai.,keluhan,simulasi,latih
+Saya sudah bayar tapi pesanan belum tercatat.,keluhan,simulasi,latih
+Jumlah bunga yang diterima kurang.,keluhan,simulasi,latih
+Barang datang dalam kondisi rusak.,keluhan,simulasi,uji
+Pesanan yang diterima berbeda dari pilihan saya.,keluhan,simulasi,uji
+Alamat toko fisiknya di mana?,informasi_usaha,simulasi,latih
+Roemah Craft buka sampai jam berapa?,informasi_usaha,simulasi,latih
+Hari Minggu tokonya buka tidak?,informasi_usaha,simulasi,latih
+Lokasi Roemah Craft ada di Bekasi bagian mana?,informasi_usaha,simulasi,latih
+Ada akun Instagram resmi toko?,informasi_usaha,simulasi,latih
+Nomor kontak adminnya berapa?,informasi_usaha,simulasi,latih
+Di mana saya bisa lihat lokasi toko di Maps?,informasi_usaha,simulasi,latih
+Apakah ada cabang Roemah Craft?,informasi_usaha,simulasi,latih
+Jam operasional saat hari libur gimana?,informasi_usaha,simulasi,latih
+Toko fisiknya bisa dikunjungi hari apa saja?,informasi_usaha,simulasi,latih
+Mohon info jam buka toko.,informasi_usaha,simulasi,uji
+Boleh minta alamat lengkap toko?,informasi_usaha,simulasi,uji
+Paket wisuda dapat kartu atau hanya bunga?,informasi_produk,simulasi_pengembangan,latih
+Ada pilihan pita dan kartu ucapan?,informasi_produk,simulasi_pengembangan,latih
+Apakah vas termasuk dalam paket meja?,informasi_produk,simulasi_pengembangan,latih
+Bahan pembungkus rangkaian ini apa?,informasi_produk,simulasi_pengembangan,latih
+Bagaimana mengirim tulisan untuk kartu saat order?,cara_pemesanan,simulasi_pengembangan,latih
+Saya ingin booking rangkaian untuk acara kantor,cara_pemesanan,simulasi_pengembangan,latih
+Untuk checkout buket langkahnya bagaimana?,cara_pemesanan,simulasi_pengembangan,latih
+Kapan saya perlu transfer uang muka?,cara_pemesanan,simulasi_pengembangan,latih
+Vas pecah ketika paket tiba,keluhan,simulasi_pengembangan,latih
+Kartu hilang dari paket saya,keluhan,simulasi_pengembangan,latih
+Penulisan ucapan keliru dan saya kecewa,keluhan,simulasi_pengembangan,latih
+Saya menerima bunga layu kemarin,keluhan,simulasi_pengembangan,latih
+Kapan gerai mulai beroperasi?,informasi_usaha,simulasi_pengembangan,latih
+Nomor kontak toko yang aktif apa?,informasi_usaha,simulasi_pengembangan,latih
+Apakah gerai libur pada tanggal merah?,informasi_usaha,simulasi_pengembangan,latih
+Di kota mana lokasi gerainya?,informasi_usaha,simulasi_pengembangan,latih

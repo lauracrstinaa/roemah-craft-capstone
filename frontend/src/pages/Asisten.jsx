@@ -67,11 +67,11 @@ const STATUS = {
   fallback: ['Pesan cadangan', 'bg-warn-bg text-warn-fg'],
   error: ['Error', 'bg-bad-bg text-bad-fg'],
 };
-const CONTOH = ['Berapa harga buket mawar?', 'Bagaimana cara pesan dan bayarnya?', 'Toko buka jam berapa?', 'Bunga yang saya terima sudah layu'];
+const CONTOH = ['Berapa harga buket snack?', 'Bagaimana cara pesan dan bayarnya?', 'Toko buka jam berapa?', 'Bunga yang saya terima sudah layu'];
 // Keterangan hasil AI: intent (bahasa sehari-hari) + keyakinan, sentimen, status, latensi
 const Meta = ({ m }) => (
   <>
-    {m.intent && <Chip className="bg-wine-100 text-wine-700">{INTENT[m.intent] || m.intent}{m.intent_confidence != null && ` · ${Math.round(m.intent_confidence * 100)}% yakin`}</Chip>}
+    {m.intent && <Chip className="bg-wine-100 text-wine-700">{INTENT[m.intent] || m.intent}{m.intent_confidence != null && ` · ${Math.round(m.intent_confidence * 100)}% skor intent`}</Chip>}
     {m.sentiment && <Badge kind={m.sentiment} />}
     {STATUS[m.status] && <Chip className={STATUS[m.status][1]}>{STATUS[m.status][0]}</Chip>}
     {m.latency_ms != null && <span className="text-xs text-plum-500">{(m.latency_ms / 1000).toFixed(1)} dtk</span>}

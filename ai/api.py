@@ -1,0 +1,160 @@
+import os
+import re
+from secrets import compare_digest
+import json
+import math
+from evaluasi_model import TrainedModel
+from pathlib import Path
+
+from fastapi import FastAPI, Header, HTTPException
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field, field_validator
+
+from model_offline import features
+from knowledge import answer_with_context, retrieve
+
+
+class TextInput(BaseModel):
+    text: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("text")
+    @classmethod
+    def validate_text(cls, text):
+        text = text.strip()
+        if not text:
+            raise ValueError("Teks wajib diisi.")
+        return text
+
+
+class Result(BaseModel):
+    intent: str | None = None
+    sentiment: str | None = None
+    reply: str | None = None
+    status: str
+
+
+app = FastAPI(title="Roemah Craft AI Lokal", version="0.3.0")
+artifacts = json.loads(Path(__file__).with_name("model_terlatih.json").read_text(encoding="utf-8"))
+intent_model = TrainedModel(artifacts["intent"])
+sentiment_model = TrainedModel(artifacts["sentimen"])
+GREETINGS = {"halo", "hai", "hi", "hello", "halo kak", "hai kak", "halo min", "hai min", "selamat pagi", "selamat siang", "selamat sore", "selamat malam"}
+# Kata penanda dipakai untuk membatasi perutean demo pada pertanyaan seputar toko.
+SHOP_TERMS = set("""
+buket bouquet bunga bunganya mawar tulip kerajinan craft roemah hadiah hampers
+dekorasi toko tokonya admin alamat lokasi jam operasional instagram faq
+produk katalog stok ketersediaan varian paket paketku pesanan pesan bayarnya order
+pemesanan prebooking booking custom dp pembayaran pengiriman barang dikirim
+kemasan aksesori penjual komplain keluhan rusak refund retur kartu ucapan
+""".split())
+UNRELATED_TERMS = set("""
+tiket kereta pesawat penerbangan hotel bioskop film sepakbola resep
+matematika kuadrat cuaca kripto bitcoin saham pemilu geopolitik
+""".split())
+
+# Sinyal eksplisit membantu pada frasa yang jarang muncul di data latih.
+INTENT_PATTERNS = (
+    ("keluhan", re.compile(
+        r"\b(remuk|rusak|layu|sobek|penyok|komplain|salah (?:tulis|cetak)|tidak sesuai)\b"
+    )),
+    ("cara_pemesanan", re.compile(
+        r"\b(?:pesan|order|booking)\b.*\b(?:minimal|berapa hari|bayarnya)\b"
+    )),
+    ("informasi_produk", re.compile(
+        r"\b(?:udah|sudah|apakah)\s+(?:termasuk|include)\b"
+    )),
+)
+NEGATIVE_SIGNALS = re.compile(
+    r"\b(salah (?:ukuran|warna|desain)|meleset|tidak puas|kurang puas|nggak puas)\b"
+)
+POSITIVE_SIGNALS = re.compile(r"\bpuas\b")
+
+REPLIES = {
+    "informasi_produk": "Produk apa yang ingin kamu tanyakan? Admin bisa bantu cek pilihan dan ketersediaannya.",
+    "cara_pemesanan": "Untuk pemesanan, siapkan nama produk, jumlah, dan tanggal dibutuhkan. Hubungi admin Roemah Craft untuk konfirmasi.",
+    "keluhan": "Terima kasih sudah memberi tahu kami. Hubungi admin Roemah Craft untuk menindaklanjuti keluhannya.",
+    "informasi_usaha": "Untuk alamat, jam buka, atau kontak terbaru, silakan cek kanal resmi Roemah Craft.",
+}
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.post("/predict-intent", response_model=Result)
+def predict_intent(payload: TextInput):
+    words = features(payload.text, False)
+    if " ".join(words) in GREETINGS:
+        return Result(status="greeting", reply="Halo! Ada yang bisa dibantu soal produk atau cara pemesanan Roemah Craft?")
+    terms = set(words)
+    has_shop_context = bool(terms & SHOP_TERMS) and not bool(terms & UNRELATED_TERMS)
+    label = None
+    if has_shop_context:
+        normalized = " ".join(words)
+        label = next((name for name, pattern in INTENT_PATTERNS if pattern.search(normalized)), None)
+        if label is None:
+            label = intent_model.predict(payload.text)
+    if label is None:
+        return Result(status="fallback", reply="Boleh jelaskan pertanyaannya? Saya bisa membantu mengarahkan pertanyaan tentang Roemah Craft.")
+    return Result(status="ok", intent=label, reply=REPLIES[label])
+
+
+@app.post("/predict-sentiment", response_model=Result)
+def predict_sentiment(payload: TextInput):
+    normalized = " ".join(features(payload.text, False))
+    if NEGATIVE_SIGNALS.search(normalized):
+        label = "negatif"
+    elif POSITIVE_SIGNALS.search(normalized):
+        label = "positif"
+    else:
+        label = sentiment_model.predict(payload.text)
+    return Result(status="ok" if label else "fallback", sentiment=label)
+
+@app.get("/", include_in_schema=False)
+def demo():
+    return FileResponse(Path(__file__).with_name("demo.html"), media_type="text/html")
+
+
+
+class ChatInput(BaseModel):
+    message: str = Field(min_length=1, max_length=1000)
+
+
+class ChatResult(BaseModel):
+    intent: str | None
+    intent_confidence: float | None
+    sentiment: str | None
+    response: str
+
+
+@app.post("/chat", response_model=ChatResult)
+def chat(payload: ChatInput, x_api_key: str | None = Header(default=None)):
+    secret = os.environ.get("AI_SERVICE_KEY")
+    if not secret:
+        raise HTTPException(503, "AI_SERVICE_KEY belum dikonfigurasi.")
+    if x_api_key is None or not compare_digest(secret.encode(), x_api_key.encode()):
+        raise HTTPException(401, "API key tidak valid.")
+    text = payload.message.strip()
+    if not text:
+        raise HTTPException(422, "Pesan wajib diisi.")
+    prediction = predict_intent(TextInput(text=text))
+    sentiment = None
+    confidence = None
+    reply = prediction.reply
+    words = set(features(text, False))
+    if prediction.intent == "informasi_produk" and words & {"harga", "harganya", "berapa", "berapaan", "biaya"}:
+        reply = ("Saya belum bisa memastikan harga produk yang kamu tanyakan. "
+                 "Silakan hubungi admin Roemah Craft untuk harga sesuai produk dan variannya.")
+    context = retrieve(text, prediction.intent)
+    if context:
+        reply = answer_with_context(text, context)
+    if prediction.intent == "keluhan":
+        sentiment = predict_sentiment(TextInput(text=text)).sentiment
+    if prediction.intent:
+        scores = intent_model.score(text)
+        if prediction.intent in scores:
+            peak = max(scores.values())
+            weights = {label: math.exp(score - peak) for label, score in scores.items()}
+            confidence = round(weights[prediction.intent] / sum(weights.values()), 4)
+    return ChatResult(intent=prediction.intent, intent_confidence=confidence,
+                      sentiment=sentiment, response=reply)

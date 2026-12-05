@@ -1,0 +1,109 @@
+﻿id,kategori,endpoint,json,field,http,harapan
+RC-001,informasi_produk,/predict-intent,"{""text"": ""Buket artificial ada warna ungu?""}",intent,200,informasi_produk
+RC-002,informasi_produk,/predict-intent,"{""text"": ""Pilihan ukuran buket wisuda apa aja?""}",intent,200,informasi_produk
+RC-003,informasi_produk,/predict-intent,"{""text"": ""Harga satu tangkai mawar berapa?""}",intent,200,informasi_produk
+RC-004,informasi_produk,/predict-intent,"{""text"": ""Ada buket snack buat anak kecil?""}",intent,200,informasi_produk
+RC-005,informasi_produk,/predict-intent,"{""text"": ""Buket cokelat ready hari ini?""}",intent,200,informasi_produk
+RC-006,informasi_produk,/predict-intent,"{""text"": ""Bunga di katalog itu asli?""}",intent,200,informasi_produk
+RC-007,informasi_produk,/predict-intent,"{""text"": ""Buket ukuran medium isinya berapa tangkai?""}",intent,200,informasi_produk
+RC-008,informasi_produk,/predict-intent,"{""text"": ""Ada stok bunga warna krem?""}",intent,200,informasi_produk
+RC-009,informasi_produk,/predict-intent,"{""text"": ""Kartu ucapan udah termasuk di buket?""}",intent,200,informasi_produk
+RC-010,informasi_produk,/predict-intent,"{""text"": ""Di katalog ada hampers buat ulang tahun?""}",intent,200,informasi_produk
+RC-011,informasi_produk,/predict-intent,"{""text"": ""Ada produk bunga tulip?""}",intent,200,informasi_produk
+RC-012,informasi_produk,/predict-intent,"{""text"": ""Buket pastel tersedia varian apa?""}",intent,200,informasi_produk
+RC-013,cara_pemesanan,/predict-intent,"{""text"": ""Kalau mau pesan sekarang mulai dari mana?""}",intent,200,cara_pemesanan
+RC-014,cara_pemesanan,/predict-intent,"{""text"": ""Order buket bisa lewat WA nggak?""}",intent,200,cara_pemesanan
+RC-015,cara_pemesanan,/predict-intent,"{""text"": ""Untuk booking dekorasi perlu bayar DP?""}",intent,200,cara_pemesanan
+RC-016,cara_pemesanan,/predict-intent,"{""text"": ""Gimana cara pesan hampers buat besok?""}",intent,200,cara_pemesanan
+RC-017,cara_pemesanan,/predict-intent,"{""text"": ""Kalau pesan custom perlu kirim foto referensi?""}",intent,200,cara_pemesanan
+RC-018,cara_pemesanan,/predict-intent,"{""text"": ""Bisa pre-order buket untuk minggu depan?""}",intent,200,cara_pemesanan
+RC-019,cara_pemesanan,/predict-intent,"{""text"": ""Mau order online, langkahnya apa saja?""}",intent,200,cara_pemesanan
+RC-020,cara_pemesanan,/predict-intent,"{""text"": ""Cara melakukan pembayaran untuk pesanan gimana?""}",intent,200,cara_pemesanan
+RC-021,cara_pemesanan,/predict-intent,"{""text"": ""Pesan buket minimal berapa hari sebelumnya?""}",intent,200,cara_pemesanan
+RC-022,cara_pemesanan,/predict-intent,"{""text"": ""Bisa pesan lewat chat admin?""}",intent,200,cara_pemesanan
+RC-023,cara_pemesanan,/predict-intent,"{""text"": ""Gimana prosedur booking dekorasi mobil?""}",intent,200,cara_pemesanan
+RC-024,cara_pemesanan,/predict-intent,"{""text"": ""Apa yang perlu disiapin buat order buket custom?""}",intent,200,cara_pemesanan
+RC-025,keluhan,/predict-intent,"{""text"": ""Buket datangnya remuk padahal buat hadiah.""}",intent,200,keluhan
+RC-026,keluhan,/predict-intent,"{""text"": ""Paket belum sampai padahal lewat jam yang dijanjikan.""}",intent,200,keluhan
+RC-027,keluhan,/predict-intent,"{""text"": ""Kartu ucapannya salah tulis nama.""}",intent,200,keluhan
+RC-028,keluhan,/predict-intent,"{""text"": ""Pesanan buket warna putih tapi dikirim warna merah.""}",intent,200,keluhan
+RC-029,keluhan,/predict-intent,"{""text"": ""Bunga di paket lepas semua waktu dibuka.""}",intent,200,keluhan
+RC-030,keluhan,/predict-intent,"{""text"": ""Kok jumlah tangkainya kurang dari pesanan?""}",intent,200,keluhan
+RC-031,keluhan,/predict-intent,"{""text"": ""Aksesori yang aku bayar nggak ada di paket.""}",intent,200,keluhan
+RC-032,keluhan,/predict-intent,"{""text"": ""Barang yang sampai bukan punya saya.""}",intent,200,keluhan
+RC-033,keluhan,/predict-intent,"{""text"": ""Sudah bayar DP tapi pesanan saya hilang.""}",intent,200,keluhan
+RC-034,keluhan,/predict-intent,"{""text"": ""Buket saya rusak pas diterima kurir.""}",intent,200,keluhan
+RC-035,keluhan,/predict-intent,"{""text"": ""Pesanan belum datang dan admin belum balas.""}",intent,200,keluhan
+RC-036,keluhan,/predict-intent,"{""text"": ""Kemasannya sobek, bisa komplain ke mana?""}",intent,200,keluhan
+RC-037,informasi_usaha,/predict-intent,"{""text"": ""Toko Roemah Craft alamat lengkapnya apa?""}",intent,200,informasi_usaha
+RC-038,informasi_usaha,/predict-intent,"{""text"": ""Jam buka toko pas hari Sabtu berapa?""}",intent,200,informasi_usaha
+RC-039,informasi_usaha,/predict-intent,"{""text"": ""Hari libur nasional tokonya buka gak?""}",intent,200,informasi_usaha
+RC-040,informasi_usaha,/predict-intent,"{""text"": ""Ada nomor WhatsApp resmi admin?""}",intent,200,informasi_usaha
+RC-041,informasi_usaha,/predict-intent,"{""text"": ""Minta link maps lokasi toko dong.""}",intent,200,informasi_usaha
+RC-042,informasi_usaha,/predict-intent,"{""text"": ""Toko fisik bisa didatangi hari apa aja?""}",intent,200,informasi_usaha
+RC-043,informasi_usaha,/predict-intent,"{""text"": ""Instagram resmi Roemah Craft yang mana?""}",intent,200,informasi_usaha
+RC-044,informasi_usaha,/predict-intent,"{""text"": ""Cabang tokonya ada di daerah mana?""}",intent,200,informasi_usaha
+RC-045,informasi_usaha,/predict-intent,"{""text"": ""Boleh tahu jam operasionalnya?""}",intent,200,informasi_usaha
+RC-046,informasi_usaha,/predict-intent,"{""text"": ""Toko tutup jam berapa hari Jumat?""}",intent,200,informasi_usaha
+RC-047,informasi_usaha,/predict-intent,"{""text"": ""Toko buka hari Minggu pagi nggak?""}",intent,200,informasi_usaha
+RC-048,informasi_usaha,/predict-intent,"{""text"": ""Di mana lokasi Roemah Craft di Bekasi?""}",intent,200,informasi_usaha
+RC-049,greeting,/predict-intent,"{""text"": ""halo""}",intent,200,greeting
+RC-050,greeting,/predict-intent,"{""text"": ""Hai Kak!""}",intent,200,greeting
+RC-051,greeting,/predict-intent,"{""text"": ""hello""}",intent,200,greeting
+RC-052,greeting,/predict-intent,"{""text"": ""selamat pagi""}",intent,200,greeting
+RC-053,greeting,/predict-intent,"{""text"": ""Selamat malam!""}",intent,200,greeting
+RC-054,greeting,/predict-intent,"{""text"": ""Halo, min!""}",intent,200,greeting
+RC-055,greeting,/predict-intent,"{""text"": ""hi""}",intent,200,greeting
+RC-056,greeting,/predict-intent,"{""text"": ""Selamat sore.""}",intent,200,greeting
+RC-057,fallback,/predict-intent,"{""text"": ""Tiket bus ke Solo berapa?""}",intent,200,fallback
+RC-058,fallback,/predict-intent,"{""text"": ""Rekomendasi film Jepang dong.""}",intent,200,fallback
+RC-059,fallback,/predict-intent,"{""text"": ""Gimana cara booking hotel di Jogja?""}",intent,200,fallback
+RC-060,fallback,/predict-intent,"{""text"": ""Apa ramalan cuaca besok?""}",intent,200,fallback
+RC-061,fallback,/predict-intent,"{""text"": ""Bisa beli saham di sini?""}",intent,200,fallback
+RC-062,fallback,/predict-intent,"{""text"": ""Bantu bikin resep nasi goreng.""}",intent,200,fallback
+RC-063,fallback,/predict-intent,"{""text"": ""Berapa hasil akar kuadrat 144?""}",intent,200,fallback
+RC-064,fallback,/predict-intent,"{""text"": ""Siapa yang menang sepakbola tadi malam?""}",intent,200,fallback
+RC-065,fallback,/predict-intent,"{""text"": ""Lokasi bioskop dekat sini di mana?""}",intent,200,fallback
+RC-066,fallback,/predict-intent,"{""text"": ""Tolong cek jadwal kereta malam.""}",intent,200,fallback
+RC-067,fallback,/predict-intent,"{""text"": ""Apakah tersedia tiket konser?""}",intent,200,fallback
+RC-068,fallback,/predict-intent,"{""text"": ""Bagaimana harga kripto sekarang?""}",intent,200,fallback
+RC-069,positif,/predict-sentiment,"{""text"": ""Buketnya manis dan disusun rapi banget.""}",sentiment,200,positif
+RC-070,positif,/predict-sentiment,"{""text"": ""Admin ramah, proses beli lancar.""}",sentiment,200,positif
+RC-071,positif,/predict-sentiment,"{""text"": ""Kiriman datang tepat waktu, makasih ya.""}",sentiment,200,positif
+RC-072,positif,/predict-sentiment,"{""text"": ""Suka banget hasilnya mirip referensi.""}",sentiment,200,positif
+RC-073,positif,/predict-sentiment,"{""text"": ""Paket dibungkus rapi dan aman.""}",sentiment,200,positif
+RC-074,positif,/predict-sentiment,"{""text"": ""Warnanya cantik, lebih bagus dari foto.""}",sentiment,200,positif
+RC-075,positif,/predict-sentiment,"{""text"": ""Hasil custom memuaskan, bakal repeat order.""}",sentiment,200,positif
+RC-076,positif,/predict-sentiment,"{""text"": ""Pelayanannya cepat dan responsif.""}",sentiment,200,positif
+RC-077,positif,/predict-sentiment,"{""text"": ""Bunganya segar dan wanginya enak.""}",sentiment,200,positif
+RC-078,positif,/predict-sentiment,"{""text"": ""Desain buketnya sesuai yang aku minta.""}",sentiment,200,positif
+RC-079,positif,/predict-sentiment,"{""text"": ""Puas dari proses pesan sampai barang datang.""}",sentiment,200,positif
+RC-080,positif,/predict-sentiment,"{""text"": ""Kartu ucapannya bagus dan tulisannya rapi.""}",sentiment,200,positif
+RC-081,negatif,/predict-sentiment,"{""text"": ""Paket datang telat padahal buat acara tadi pagi.""}",sentiment,200,negatif
+RC-082,negatif,/predict-sentiment,"{""text"": ""Kecewa karena bunganya hancur waktu dibuka.""}",sentiment,200,negatif
+RC-083,negatif,/predict-sentiment,"{""text"": ""Buket yang datang beda banget dari referensi.""}",sentiment,200,negatif
+RC-084,negatif,/predict-sentiment,"{""text"": ""Admin nggak membalas komplain saya.""}",sentiment,200,negatif
+RC-085,negatif,/predict-sentiment,"{""text"": ""Kemasannya penyok dan sobek.""}",sentiment,200,negatif
+RC-086,negatif,/predict-sentiment,"{""text"": ""Kartu ucapan yang saya minta nggak ada.""}",sentiment,200,negatif
+RC-087,negatif,/predict-sentiment,"{""text"": ""Pesanan salah ukuran dan warnanya juga meleset.""}",sentiment,200,negatif
+RC-088,negatif,/predict-sentiment,"{""text"": ""Aksesori yang dibayar hilang dari paket.""}",sentiment,200,negatif
+RC-089,negatif,/predict-sentiment,"{""text"": ""Saya kurang puas, bunganya sudah layu.""}",sentiment,200,negatif
+RC-090,negatif,/predict-sentiment,"{""text"": ""Rangkaiannya berantakan saat diterima.""}",sentiment,200,negatif
+RC-091,negatif,/predict-sentiment,"{""text"": ""Pesanan datang dalam kondisi basah dan rusak.""}",sentiment,200,negatif
+RC-092,negatif,/predict-sentiment,"{""text"": ""Sudah kirim bukti bayar tapi order belum diproses.""}",sentiment,200,negatif
+RC-093,Input tidak valid,/predict-intent,{},,422,
+RC-094,Input tidak valid,/predict-intent,"{""text"": """"}",,422,
+RC-095,Input tidak valid,/predict-intent,"{""text"": ""  ""}",,422,
+RC-096,Input tidak valid,/predict-intent,"{""text"": 42}",,422,
+RC-097,Input tidak valid,/predict-intent,"{""text"": null}",,422,
+RC-098,Input tidak valid,/predict-intent,"{""text"": []}",,422,
+RC-099,Input tidak valid,/predict-intent,"{""text"": {""a"": 1}}",,422,
+RC-100,Input tidak valid,/predict-intent,"{""text"": ""xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx""}",,422,
+RC-101,Input tidak valid,/predict-sentiment,{},,422,
+RC-102,Input tidak valid,/predict-sentiment,"{""text"": """"}",,422,
+RC-103,Input tidak valid,/predict-sentiment,"{""text"": ""  ""}",,422,
+RC-104,Input tidak valid,/predict-sentiment,"{""text"": 42}",,422,
+RC-105,Input tidak valid,/predict-sentiment,"{""text"": null}",,422,
+RC-106,Input tidak valid,/predict-sentiment,"{""text"": []}",,422,
+RC-107,Input tidak valid,/predict-sentiment,"{""text"": {""a"": 1}}",,422,
+RC-108,Input tidak valid,/predict-sentiment,"{""text"": ""xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx""}",,422,

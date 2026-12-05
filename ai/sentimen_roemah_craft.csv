@@ -1,0 +1,25 @@
+﻿teks,sentimen,sumber,split
+Buketnya rapi dan sesuai pesanan.,positif,simulasi,latih
+"Warnanya bagus banget, sesuai maunya aku.",positif,simulasi,latih
+Adminnya cepat tanggap dan ramah.,positif,simulasi,latih
+Paket sampai tepat waktu dan aman.,positif,simulasi,latih
+"Hasil custom-nya cantik, pasti pesan lagi.",positif,simulasi,latih
+Kemasannya kokoh dan terlihat mewah.,positif,simulasi,latih
+Kartu ucapannya ditulis dengan benar dan rapi.,positif,simulasi,latih
+Bunganya segar dan penataannya cantik.,positif,simulasi,latih
+Senang banget hasilnya mirip referensi.,positif,simulasi,latih
+Pelayanannya nyaman dan prosesnya gampang.,positif,simulasi,latih
+Pesanan sampai aman dan hasilnya memuaskan.,positif,simulasi,uji
+Rangkaiannya cantik dan adminnya ramah.,positif,simulasi,uji
+Buketnya sampai dalam kondisi rusak.,negatif,simulasi,latih
+Paket terlambat sampai dan bunganya penyok.,negatif,simulasi,latih
+Adminnya lama membalas walau sudah dihubungi lagi.,negatif,simulasi,latih
+Warna buket tidak sesuai pesanan.,negatif,simulasi,latih
+Kemasannya sobek saat diterima.,negatif,simulasi,latih
+Kartu ucapan hilang dari paket.,negatif,simulasi,latih
+Sayang sekali aksesori yang diminta tidak ada.,negatif,simulasi,latih
+Kurang puas karena hasilnya berbeda jauh dari referensi.,negatif,simulasi,latih
+Pesanan tertukar dan belum ada solusi.,negatif,simulasi,latih
+Bunganya lepas dari tangkai saat paket dibuka.,negatif,simulasi,latih
+Pesanan datang terlambat dan kemasannya rusak.,negatif,simulasi,uji
+Buket yang diterima tidak sesuai desain yang dipesan.,negatif,simulasi,uji

@@ -1,0 +1,40 @@
+
+intent | bigram=False | latih=56 | uji=8
+Harga varian buket paling kecil berapa? -> informasi_produk (label: informasi_produk)
+Buket ini sudah termasuk kartu ucapan? -> informasi_produk (label: informasi_produk)
+Kalau mau order dengan desain sendiri harus kirim apa? -> cara_pemesanan (label: cara_pemesanan)
+Apa langkah pertama untuk memesan secara online? -> cara_pemesanan (label: cara_pemesanan)
+Barang datang dalam kondisi rusak. -> keluhan (label: keluhan)
+Pesanan yang diterima berbeda dari pilihan saya. -> keluhan (label: keluhan)
+Mohon info jam buka toko. -> informasi_usaha (label: informasi_usaha)
+Boleh minta alamat lengkap toko? -> informasi_usaha (label: informasi_usaha)
+Accuracy=1.000 | Macro-F1=1.000
+F1 per kelas: {'informasi_produk': 1.0, 'cara_pemesanan': 1.0, 'keluhan': 1.0, 'informasi_usaha': 1.0}
+
+intent | bigram=True | latih=56 | uji=8
+Harga varian buket paling kecil berapa? -> informasi_produk (label: informasi_produk)
+Buket ini sudah termasuk kartu ucapan? -> informasi_produk (label: informasi_produk)
+Kalau mau order dengan desain sendiri harus kirim apa? -> cara_pemesanan (label: cara_pemesanan)
+Apa langkah pertama untuk memesan secara online? -> cara_pemesanan (label: cara_pemesanan)
+Barang datang dalam kondisi rusak. -> keluhan (label: keluhan)
+Pesanan yang diterima berbeda dari pilihan saya. -> keluhan (label: keluhan)
+Mohon info jam buka toko. -> informasi_usaha (label: informasi_usaha)
+Boleh minta alamat lengkap toko? -> informasi_usaha (label: informasi_usaha)
+Accuracy=1.000 | Macro-F1=1.000
+F1 per kelas: {'informasi_produk': 1.0, 'cara_pemesanan': 1.0, 'keluhan': 1.0, 'informasi_usaha': 1.0}
+
+sentimen | bigram=False | latih=20 | uji=4
+Pesanan sampai aman dan hasilnya memuaskan. -> positif (label: positif)
+Rangkaiannya cantik dan adminnya ramah. -> positif (label: positif)
+Pesanan datang terlambat dan kemasannya rusak. -> negatif (label: negatif)
+Buket yang diterima tidak sesuai desain yang dipesan. -> negatif (label: negatif)
+Accuracy=1.000 | Macro-F1=1.000
+F1 per kelas: {'positif': 1.0, 'negatif': 1.0}
+
+sentimen | bigram=True | latih=20 | uji=4
+Pesanan sampai aman dan hasilnya memuaskan. -> positif (label: positif)
+Rangkaiannya cantik dan adminnya ramah. -> positif (label: positif)
+Pesanan datang terlambat dan kemasannya rusak. -> negatif (label: negatif)
+Buket yang diterima tidak sesuai desain yang dipesan. -> negatif (label: negatif)
+Accuracy=1.000 | Macro-F1=1.000
+F1 per kelas: {'positif': 1.0, 'negatif': 1.0}

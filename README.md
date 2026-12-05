@@ -151,3 +151,7 @@ Isi pesan dengan `#timeout`, `#kuota`, atau `#error` untuk menguji jalur gagal. 
 - Data dari `npm run seed:sim` adalah **data simulasi**, bukan data asli toko.
 - Untuk TiDB Cloud: set `DB_SSL=true` dan isi host/port/user dari dashboard TiDB.
 - File `.env` dan folder `node_modules` sengaja tidak disertakan di zip. Buat ulang dengan langkah di atas.
+
+## Gen AI Roemah Craft
+
+Panduan menjalankan layanan AI bersama website tersedia di [AI-LOKAL.md](AI-LOKAL.md). Lihat [evaluasi model](ai/Evaluasi_Bimo.md) dan [bukti tugas Gen AI](BUKTI-TUGAS-BIMO.md).
