@@ -69,7 +69,28 @@ cp .env.example .env        # Windows (CMD): copy .env.example .env
 npm install
 npm run dev
 ```
+## 4. Menjalankan Dashboard Analitik (Streamlit)
 
+Halaman **Analitik** di aplikasi web menampilkan dashboard interaktif dari layanan Streamlit (`dashboard-ds`). Pastikan layanan ini berjalan bersamaan dengan backend dan frontend:
+
+```bash
+cd dashboard-ds
+
+# Aktifkan virtual environment (Windows)
+.\venv\Scripts\activate
+
+# (Opsional) Jika menggunakan macOS / Linux, gunakan:
+# source venv/bin/activate
+
+# (Opsional) Jika folder venv belum tersedia, buat dan instal dependensi terlebih dahulu:
+# python -m venv venv
+# pip install -r requirements.txt
+
+# Jalankan server dashboard di http://localhost:8501
+streamlit run app.py
+```
+
+Biarkan terminal ini tetap terbuka. Pastikan variabel `VITE_DS_DASHBOARD_URL=http://localhost:8501` sudah diatur di file `frontend/.env` agar dashboard tampil di halaman **Analitik**.
 Buka **http://localhost:5173** di browser.
 
 ---
