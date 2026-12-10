@@ -25,18 +25,4 @@ router.post('/telegram', asyncH(async (req, res) => {
 
 module.exports = router;
 
-// Prediksi DS (F-17) — owner saja, dengan timeout.
-const analytics = require('express').Router();
-analytics.get('/predictions', requireAuth, requireRole('owner'), asyncH(async (req, res) => {
-  if (!env.dsUrl) throw new AppError('AI_TIMEOUT', 'Analitik sedang tidak tersedia');
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 10000);
-  try {
-    const r = await fetch(`${env.dsUrl.replace(/\/$/, '')}/predictions`, { signal: ctrl.signal });
-    if (!r.ok) throw new Error('bad status');
-    ok(res, await r.json());
-  } catch (e) {
-    throw new AppError('AI_TIMEOUT', 'Analitik sedang tidak tersedia');
-  } finally { clearTimeout(t); }
-}));
-module.exports.analytics = analytics;
+

@@ -32,7 +32,6 @@ api.use('/dashboard', require('./routes/dashboard'));
 api.use('/ai', require('./routes/ai'));
 const webhooks = require('./routes/webhooks');
 api.use('/webhooks', webhooks);
-api.use('/analytics', webhooks.analytics);
 app.use('/api/v1', api);
 
 app.use(notFound);

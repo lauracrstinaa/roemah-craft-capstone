@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#7A1F3D"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#2B2227"
+font = "Fraunces"
+
+[[theme.fontFaces]]
+family = "Fraunces"
+url = "app/static/Fraunces.ttf"
+weight = "100 900"
+style = "normal"
+
+[server]
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false

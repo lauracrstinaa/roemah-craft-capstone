@@ -162,10 +162,6 @@ const t = async (name, fn) => { try { await fn(); pass++; console.log('  ok  ', 
     const [[row]] = await pool.query('SELECT customer_ref, status FROM ai_conversations WHERE id = ?', [r.body.data.id]);
     assert.strictEqual(row.status, 'fallback'); assert.strictEqual(row.customer_ref.length, 64);
   });
-  await t('analytics tanpa DS => error terkontrol', async () => {
-    const r = await call('GET', '/analytics/predictions', { token: owner });
-    assert.strictEqual(r.status, 504); assert.strictEqual(r.body.error.message, 'Analitik sedang tidak tersedia');
-  });
   await t('health', async () => {
     const r = await call('GET', '/health'); assert.strictEqual(r.body.data.database, 'ok');
   });
