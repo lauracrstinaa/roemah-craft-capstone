@@ -50,6 +50,7 @@ async function cekAI(base, key) {
     ['Bagaimana cara pesan dan bayarnya?', 'cara_pemesanan'],
     ['Toko buka jam berapa dan alamatnya di mana?', 'informasi_usaha'],
     ['Bunganya sudah layu waktu sampai, saya kecewa', 'keluhan'],
+    ['Bagaimana cara beli tiket kereta?', null],
   ];
   for (const [msg, expected] of samples) {
     const r = await chat(msg, key);
@@ -59,31 +60,33 @@ async function cekAI(base, key) {
     const d = r.json; const problems = [];
     if (!d || typeof d !== 'object') problems.push('respons bukan JSON objek');
     else {
-      if (!INTENTS.includes(d.intent)) problems.push(`intent "${d.intent}" bukan salah satu dari ${INTENTS.join(', ')}`);
-      if (typeof d.intent_confidence !== 'number' || d.intent_confidence < 0 || d.intent_confidence > 1) problems.push(`intent_confidence harus angka 0..1 (dapat ${JSON.stringify(d.intent_confidence)})`);
-      if (!SENTIMENTS.includes(d.sentiment)) problems.push(`sentiment harus "positif" atau "negatif" (dapat ${JSON.stringify(d.sentiment)})`);
+      if (d.intent !== null && !INTENTS.includes(d.intent)) problems.push('intent harus label yang dikenal atau null');
+      if (d.intent_confidence !== null && (!Number.isFinite(d.intent_confidence) || d.intent_confidence < 0 || d.intent_confidence > 1)) problems.push('intent_confidence harus angka 0..1 atau null');
+      if (d.sentiment !== null && !SENTIMENTS.includes(d.sentiment)) problems.push('sentiment harus positif, negatif, atau null');
+      if (d.intent === 'keluhan' && expected === 'keluhan' && d.sentiment !== 'negatif') problems.push('keluhan ini harus terdeteksi sebagai negatif');
+      if (d.intent !== expected) problems.push(`intent diharapkan ${JSON.stringify(expected)} (dapat ${JSON.stringify(d.intent)})`);
       if (typeof d.response !== 'string' || !d.response.trim()) problems.push('response harus teks tidak kosong');
     }
     if (r.ms > TIMEOUT_MS) problems.push(`terlalu lama (${r.ms} ms > ${TIMEOUT_MS} ms, backend akan memakai pesan cadangan)`);
     if (problems.length) { bad(label, problems.join('; ')); continue; }
     ok(`${label} -> ${d.intent} (${d.intent_confidence}), ${d.sentiment}, ${r.ms} ms`);
-    if (d.intent !== expected) note(`  intent diharapkan "${expected}" (bukan wajib, cek akurasi model)`);
     if (r.ms > TIMEOUT_MS / 2) note(`  respons ${r.ms} ms mendekati batas ${TIMEOUT_MS} ms`);
   }
   const empty = await chat('', key);
-  empty.status >= 400 && empty.status < 500 ? ok(`pesan kosong ditolak (${empty.status})`) : note(`pesan kosong dijawab ${empty.status ?? empty.error} (sebaiknya 4xx)`);
+  empty.status >= 400 && empty.status < 500 ? ok(`pesan kosong ditolak (${empty.status})`) : bad('pesan kosong harus ditolak', empty.status ?? empty.error);
 }
 
 async function cekDS(base, dashboard) {
   console.log(`\nCek layanan DS: ${base}\n`);
-  const r = await req(`${base}/predictions`);
+  const headers = process.env.DS_SERVICE_KEY ? { 'X-API-Key': process.env.DS_SERVICE_KEY } : {};
+  const r = await req(`${base}/predictions`, { headers });
   if (r.error) bad('GET /predictions bisa dihubungi', r.error);
   else if (r.status !== 200) bad('GET /predictions -> 200', `dapat ${r.status}`);
   else if (r.json === null) bad('GET /predictions mengembalikan JSON', `isi: ${r.text.slice(0, 120)}`);
   else {
     ok(`GET /predictions -> 200 JSON (${r.ms} ms)`);
-    const d = r.json;
-    if (!Array.isArray(d)) note('bukan array: halaman Analitik akan menampilkannya sebagai JSON mentah, bukan tabel');
+    const d = Array.isArray(r.json) ? r.json : r.json.rows;
+    if (!Array.isArray(d)) bad('respons memiliki array rows');
     else if (!d.length) note('array kosong: halaman Analitik akan menulis "Belum ada prediksi"');
     else if (typeof d[0] !== 'object' || d[0] === null) note('isi array bukan objek: tidak bisa ditampilkan sebagai tabel');
     else {
@@ -93,6 +96,11 @@ async function cekDS(base, dashboard) {
       kurang.length ? note(`kolom usulan belum ada: ${kurang.join(', ')} (tidak wajib, tapi saran_restock > 0 ditandai merah)`) : ok('kolom usulan lengkap');
     }
     if (r.ms > TIMEOUT_MS) bad('GET /predictions di bawah 10 detik', `${r.ms} ms`);
+  }
+  if (!Array.isArray(r.json) && r.json?.rows) {
+    const overview = await req(`${base}/overview`, { headers });
+    if (overview.status === 200 && Number.isFinite(overview.json?.sales_net)) ok('GET /overview -> 200 dengan ringkasan penjualan');
+    else bad('GET /overview harus menghasilkan ringkasan penjualan', overview.status ?? overview.error);
   }
 
   if (!dashboard) return note('URL dashboard Streamlit tidak diberikan, cek iframe dilewati');

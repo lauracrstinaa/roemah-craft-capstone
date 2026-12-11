@@ -53,6 +53,9 @@ const NEGATIVE = ['rusak', 'layu', 'kecewa', 'telat', 'terlambat', 'lambat', 'je
 
 function classify(message) {
   const m = message.toLowerCase();
+  if (m.includes('tiket kereta')) {
+    return { intent: null, intent_confidence: null, sentiment: null, response: 'Saya hanya bisa membantu soal Roemah Craft. (jawaban mock)' };
+  }
   const scored = RULES.map((r) => ({ ...r, hits: r.words.filter((w) => m.includes(w)).length })).sort((a, b) => b.hits - a.hits);
   const best = scored[0].hits ? scored[0] : RULES[3]; // tanpa kata kunci -> anggap tanya produk
   const confidence = scored[0].hits ? Math.min(0.97, 0.7 + 0.09 * scored[0].hits) : 0.41;
@@ -60,7 +63,7 @@ function classify(message) {
   return {
     intent: best.intent,
     intent_confidence: Number(confidence.toFixed(4)),
-    sentiment: negative ? 'negatif' : 'positif',
+    sentiment: best.intent === 'keluhan' ? (negative ? 'negatif' : 'positif') : null,
     response: `${best.response} (jawaban mock)`,
   };
 }

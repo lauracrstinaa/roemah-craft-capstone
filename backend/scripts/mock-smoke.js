@@ -41,6 +41,8 @@ const t = async (name, fn) => {
     owner = o.body.data.token; admin = a.body.data.token;
   });
   if (!owner) { console.log('\nBerhenti: tidak bisa login.'); return finish(); }
+  const beforeSentiment = await call('GET', '/ai/sentiment/summary', { token: owner });
+  assert.strictEqual(beforeSentiment.status, 200);
 
   await t('/health melaporkan ai_service ok', async () => {
     const r = await call('GET', '/health');
@@ -82,7 +84,8 @@ const t = async (name, fn) => {
     const c = await call('GET', '/ai/conversations?limit=10', { token: owner });
     assert.ok(c.body.data.length >= 5);
     const s = await call('GET', '/ai/sentiment/summary', { token: owner });
-    assert.ok(s.body.data.total >= 2);
+    assert.strictEqual(s.body.data.total, beforeSentiment.body.data.total + 1);
+    assert.strictEqual(s.body.data.negatif, beforeSentiment.body.data.negatif + 1);
   });
   await t('webhook Telegram tanpa secret ditolak (401)', async () => {
     const r = await call('POST', '/webhooks/telegram', { body: { message: { chat: { id: 1 }, text: 'halo' } } });
