@@ -1,0 +1,2 @@
+-r ../ai/requirements.txt
+openpyxl>=3.1,<4

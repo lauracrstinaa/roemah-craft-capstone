@@ -14,6 +14,7 @@ from __future__ import annotations
 import html
 import io
 import math
+from zipfile import BadZipFile
 from datetime import timedelta
 from pathlib import Path
 
@@ -252,9 +253,9 @@ def load_data(raw: bytes) -> dict:
     sales["gross"] = sales["sales qty"] * sales["unit_price_applied"]
     sales["net"] = sales["gross"] - sales["discount"]
     sales["profit"] = sales["net"] - sales["subtotal buy price"]
-    sales["produk_varian"] = sales["product"] + " — " + sales["variant"]
+    sales["produk_varian"] = sales["product"].fillna("") + sales["variant"].fillna("").map(lambda value: f" — {value}" if value else "")
 
-    pm["item"] = pm["product"] + " — " + pm["variant"]
+    pm["item"] = pm["product"].fillna("") + pm["variant"].fillna("").map(lambda value: f" — {value}" if value else "")
     inv_item = pm.set_index("sku")["item"]
     inv["item"] = inv["sku"].map(inv_item)
     inv["group"] = inv["sku"].map(pm.set_index("sku")["group"])
@@ -1051,6 +1052,19 @@ def run_section(prefix: str, fn) -> None:
 
 
 raw, fname = find_data_bytes()
+with st.expander("Ganti dataset Excel untuk sesi ini", expanded=raw is None):
+    up = st.file_uploader("File Excel dataset", type=["xlsx"], key="uploaded_dataset")
+    if st.button("Pakai dataset ini", disabled=up is None):
+        candidate = up.getvalue()
+        try:
+            load_data(candidate)
+        except (OSError, ValueError, KeyError, TypeError, BadZipFile) as exc:
+            st.error(f"Dataset tidak bisa dibaca: {exc}")
+        else:
+            st.session_state["_upload"] = (candidate, up.name)
+            for key in st.session_state.pop("_keep", {}):
+                st.session_state.pop(key, None)
+            st.rerun()
 D, load_err = None, None
 if raw is not None:
     try:
@@ -1059,11 +1073,7 @@ if raw is not None:
         load_err = exc
 
 if raw is None:
-    st.warning(f"File **{DATA_FILENAME}** tidak ditemukan di folder aplikasi. Unggah file Excel dataset di bawah ini.", icon="📄")
-    up = st.file_uploader("File Excel dataset", type=["xlsx"], key="uploaded_dataset")
-    if up is not None:
-        st.session_state["_upload"] = (up.getvalue(), up.name)
-        st.rerun()
+    st.warning(f"File **{DATA_FILENAME}** belum tersedia. Unggah dataset Excel untuk membuka dasbor.")
     st.stop()
 if load_err is not None:
     st.error(f"Dataset tidak bisa dibaca: {load_err}")
