@@ -49,7 +49,7 @@ Backend memanggil layanan kalian dengan:
 
 **Request**
 ```json
-{ "message": "Berapa harga buket mawar merah?" }
+{ "message": "Berapa harga Buket Snack Varian 2?" }
 ```
 
 **Response 200**
@@ -57,17 +57,19 @@ Backend memanggil layanan kalian dengan:
 {
   "intent": "informasi_produk",
   "intent_confidence": 0.9234,
-  "sentiment": "positif",
-  "response": "Buket mawar merah mulai Rp75.000..."
+  "sentiment": null,
+  "response": "Harga online dari katalog simulasi: Buket Snack Varian 2: Rp120.000. Konfirmasi harga ke admin.",
+  "response_mode": "reference"
 }
 ```
 
 | Field | Tipe | Nilai yang valid |
 |---|---|---|
-| `intent` | teks | `informasi_produk`, `cara_pemesanan`, `keluhan`, `informasi_usaha` |
-| `intent_confidence` | angka | `0` sampai `1` |
-| `sentiment` | teks | `positif` atau `negatif` |
+| `intent` | teks atau null | `informasi_produk`, `cara_pemesanan`, `keluhan`, `informasi_usaha`; null untuk sapaan atau di luar konteks |
+| `intent_confidence` | angka atau null | `0` sampai `1`; null jika tidak ada skor |
+| `sentiment` | teks atau null | `positif` atau `negatif` untuk keluhan jika dapat diprediksi |
 | `response` | teks | Jawaban untuk pelanggan, tidak boleh kosong |
+| `response_mode` | teks opsional | `generated` untuk jawaban yang lolos pemeriksaan, `reference` untuk kutipan sumber, `template` untuk balasan standar |
 
 Nama field dan nilainya harus **persis sama**, termasuk huruf kecil dan garis bawah. Contoh: `intent_confidence`, bukan `confidence`. `keluhan` adalah satu-satunya intent yang membuat entri di inbox Keluhan.
 
@@ -76,16 +78,17 @@ Nama field dan nilainya harus **persis sama**, termasuk huruf kecil dan garis ba
 | Status | Kapan | Yang dilakukan backend |
 |---|---|---|
 | `401` / `403` | `X-API-Key` tidak ada atau salah | Status `error`, pesan cadangan |
+| `422` | Pesan kosong, hanya spasi, atau lebih dari 1.000 karakter | Backend menolak input sebelum meneruskan permintaan |
 | `429` | Kuota habis (misalnya kuota LLM gratis) | Status `fallback`, pesan cadangan |
 | `4xx` lain, `5xx` | Error lain | Status `error`, pesan cadangan |
 
-Kalau kalian memakai LLM (Gemini/GPT/dll.) untuk RAG, API key LLM itu **disimpan di server FastAPI kalian**, tidak dikirim ke tim FS. Yang tim FS butuhkan hanya URL FastAPI dan `AI_SERVICE_KEY` (kunci antara backend kita dan FastAPI kalian).
+Kunci Gemini tetap tersimpan di layanan FastAPI. Tim FS memakai URL FastAPI dan `AI_SERVICE_KEY` untuk komunikasi antarserver. Jika provider terkena kuota atau timeout dan FastAPI masih berjalan, FastAPI menjawab dengan kutipan rujukan dan `response_mode: "reference"`. `GET /ready` dengan kunci yang sama menunjukkan mode retrieval, tipe katalog dan apakah konfigurasi provider tersedia. Bukti koneksi provider diperoleh dari `POST /chat` yang mengembalikan `response_mode: "generated"`.
 
 ---
 
 ## 3. Kontrak layanan DS (tim DS)
 
-**Prediksi** — `GET {DS_SERVICE_URL}/predictions` → `200` JSON. Batas waktu 10 detik.
+**Prediksi** — `GET {DS_SERVICE_URL}/predictions` → `200` JSON. Express mengirim header `X-API-Key` dengan `DS_SERVICE_KEY`. Batas waktu 10 detik.
 
 Usulan bentuk (array objek):
 ```json
@@ -98,7 +101,11 @@ Usulan bentuk (array objek):
 - Bentuk lain (objek, teks) tetap diterima tapi ditampilkan sebagai JSON mentah.
 - SKU mengikuti data aplikasi, misalnya `BST-MWR` (bunga) dan `MAT-KRT` (material).
 
-**Dashboard** — URL Streamlit ditampilkan di halaman Analitik dalam iframe (`VITE_DS_DASHBOARD_URL`).
+Layanan DS mengirim array hasil di dalam `rows` beserta `data_kind`, `data_through`, `forecast_from`, dan `forecast_through`. Express menyajikan hasil ke akun owner melalui `GET /api/v1/analytics/predictions`. Respons Express mempertahankan array di `data` dan menempatkan tanggal serta sumber di `meta`. DS mengirim `sku` dan `product` sebagai teks dan kuantitas prediksi sebagai angka nonnegatif.
+
+**Ringkasan** — `GET {DS_SERVICE_URL}/overview?start=YYYY-MM-DD&end=YYYY-MM-DD` menerima tanggal opsional dan menghitung transaksi selesai serta arus kas pada periode yang dipilih. UI membaca data melalui `GET /api/v1/analytics/overview` khusus owner. `VITE_DS_DASHBOARD_URL` bersifat opsional untuk menambahkan iframe Streamlit lanjutan ke tampilan Analitik bawaan.
+
+Jalankan dari root repositori dengan `python -m pip install -r dashboard-ds/requirements-api.txt`, setel `DS_SERVICE_KEY` di kedua server, lalu jalankan `python -m uvicorn ds_api:app --app-dir dashboard-ds --host 127.0.0.1 --port 8002`. Isi `DS_SERVICE_URL=http://127.0.0.1:8002` pada Express untuk uji lokal. Gunakan URL HTTPS pada deployment. Workbook bawaan berlabel demo. Jika sudah disetujui untuk operasional, setel `DS_DATASET_PATH` ke workbook eksternal dan `DS_DATA_VERIFIED=true` pada layanan DS. Tanggal pada respons menunjukkan cakupan data aktual.
 - Dashboard tidak boleh memblokir iframe (`X-Frame-Options: DENY/SAMEORIGIN` atau CSP `frame-ancestors`).
 - Untuk Streamlit Community Cloud, tambahkan `?embed=true` di akhir URL supaya tampil tanpa menu Streamlit.
 
