@@ -1,7 +1,7 @@
 // Cek apakah layanan AI / DS milik tim lain sudah sesuai kontrak (INTEGRASI-AI-DS.md). Tidak butuh database.
 //
 // Pakai:
-//   node scripts/cek-layanan.js ai <AI_SERVICE_URL> <AI_SERVICE_KEY>
+//   Setel AI_SERVICE_KEY, lalu jalankan node scripts/cek-layanan.js ai <AI_SERVICE_URL>
 //   node scripts/cek-layanan.js ds <DS_SERVICE_URL> [URL_DASHBOARD_STREAMLIT]
 // Contoh (terhadap mock):
 //   node scripts/cek-layanan.js ai http://localhost:8001 mock-key
@@ -30,6 +30,7 @@ async function req(url, opts = {}) {
 }
 
 async function cekAI(base, key) {
+  if (!key) return bad('AI_SERVICE_KEY diperlukan untuk verifikasi /chat');
   console.log(`\nCek layanan AI: ${base}\n`);
   const h = await req(`${base}/health`);
   if (h.error) return bad('GET /health bisa dihubungi', h.error);
@@ -44,7 +45,6 @@ async function cekAI(base, key) {
   const wrongKey = await chat('halo', 'kunci-salah-xyz');
   [401, 403].includes(wrongKey.status) ? ok(`POST /chat dengan key salah ditolak (${wrongKey.status})`) : bad('POST /chat dengan key salah ditolak (401/403)', `dapat ${wrongKey.status ?? wrongKey.error}`);
 
-  if (!key) return note('AI_SERVICE_KEY tidak diberikan, uji /chat dengan key dilewati');
   const samples = [
     ['Berapa harga buket mawar merah?', 'informasi_produk'],
     ['Bagaimana cara pesan dan bayarnya?', 'cara_pemesanan'],
@@ -118,11 +118,11 @@ async function cekDS(base, dashboard) {
 
 (async () => {
   if (!['ai', 'ds'].includes(kind) || !rawUrl) {
-    console.log('Pakai:\n  node scripts/cek-layanan.js ai <AI_SERVICE_URL> <AI_SERVICE_KEY>\n  node scripts/cek-layanan.js ds <DS_SERVICE_URL> [URL_DASHBOARD]');
+    console.log('Pakai:\n  node scripts/cek-layanan.js ai <AI_SERVICE_URL> (setel AI_SERVICE_KEY)\n  node scripts/cek-layanan.js ds <DS_SERVICE_URL> [URL_DASHBOARD]');
     process.exitCode = 2; return;
   }
   const base = rawUrl.replace(/\/$/, '');
-  if (kind === 'ai') await cekAI(base, arg3); else await cekDS(base, arg3);
+  if (kind === 'ai') await cekAI(base, process.env.AI_SERVICE_KEY || arg3); else await cekDS(base, arg3);
   console.log(`\n${pass} lulus, ${fail} gagal, ${warn} catatan`);
   console.log(fail ? 'Belum sesuai kontrak: perbaiki poin bertanda ✖.' : 'Sesuai kontrak. Kirim URL (dan key) ke tim FS untuk diisi di backend/.env.');
   process.exitCode = fail ? 1 : 0; // jangan process.exit(): di Windows bisa crash saat koneksi fetch masih menutup
