@@ -144,7 +144,8 @@ Pesan dari tab Uji Asisten tersimpan di Riwayat Chat dengan label "Uji (web)", t
 
 ```bash
 cd backend
-node scripts/cek-layanan.js ai https://url-fastapi-kalian KEY-KALIAN
+# Setel AI_SERVICE_KEY di environment terminal sebelum menjalankan perintah ini.
+node scripts/cek-layanan.js ai https://url-fastapi-kalian
 node scripts/cek-layanan.js ds https://url-layanan-ds-kalian https://url-streamlit-kalian
 ```
 
@@ -155,6 +156,14 @@ Skrip ini menguji:
 Poin bertanda `✖` wajib diperbaiki. Poin bertanda `!` adalah catatan, misalnya intent berbeda dari yang diharapkan. Itu soal akurasi model, bukan pelanggaran kontrak.
 
 **Langkah 2 — coba di aplikasi.** Ganti nilai di `backend/.env` (dan `frontend/.env` untuk dashboard) dengan URL dan key kalian, restart, lalu ulangi langkah di bagian 4.
+
+Untuk verifikasi HTTPS dari ujung ke ujung, gunakan Vercel Preview dengan database uji dan katalog demo. Isi `PREVIEW_OWNER_USER`, `PREVIEW_OWNER_PASSWORD`, `PREVIEW_ADMIN_USER`, dan `PREVIEW_ADMIN_PASSWORD` di environment terminal. Jalankan dari `backend`.
+
+```bash
+node scripts/cek-preview.js https://url-preview-kalian
+```
+
+Skrip mengecek MySQL, dua peran akun, ringkasan DS, prediksi, rentang tanggal tidak valid, dan jawaban `generated` yang memuat harga Buket Snack Varian 2 dari katalog demo. Skrip melakukan satu panggilan Playground yang tercatat di riwayat web database uji. Untuk mengecek OpenAI secara khusus, setel kunci proyek dan model OpenAI pada layanan FastAPI sebelum uji. Status `generated` membuktikan provider yang dikonfigurasi menjawab dan dapat dipadankan dengan log provider di layanan tersebut.
 
 **Langkah 3 — serahkan ke tim FS:**
 - [ ] `AI_SERVICE_URL` (URL publik HTTPS, misalnya Render atau Hugging Face Spaces) dan `AI_SERVICE_KEY`
