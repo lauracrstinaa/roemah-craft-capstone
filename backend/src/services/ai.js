@@ -9,7 +9,7 @@ const fallbackMessage = () =>
 
 // Panggil FastAPI /chat dengan timeout. Kontrak (T-003): POST {message} -> {intent, intent_confidence, sentiment, response}
 async function askAI(message) {
-  if (!env.ai.url) throw new AppError('AI_TIMEOUT', 'Layanan AI belum dikonfigurasi');
+  if (!env.ai.url || !env.ai.key) throw new AppError('AI_TIMEOUT', 'Layanan AI belum dikonfigurasi');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), env.ai.timeoutMs);
   const started = Date.now();
@@ -23,6 +23,9 @@ async function askAI(message) {
     if (res.status === 429) throw new AppError('AI_QUOTA_EXCEEDED', 'Kuota layanan AI habis');
     if (!res.ok) throw new AppError('INTERNAL_ERROR', `Layanan AI error (${res.status})`);
     const data = await res.json();
+    if (typeof data?.response !== 'string' || !data.response.trim()) {
+      throw new AppError('INTERNAL_ERROR', 'Respons layanan AI tidak valid');
+    }
     return { ...data, latency_ms: Date.now() - started };
   } catch (e) {
     if (e instanceof AppError) throw e;
@@ -33,8 +36,8 @@ async function askAI(message) {
   }
 }
 
-// Proses pesan -> simpan ke ai_conversations (+ complaints bila keluhan). Tidak pernah melempar ke pemanggil.
-async function processMessage(conn, { channel, customerRaw, message }) {
+// Panggilan AI selesai sebelum transaksi untuk menghindari menahan koneksi MySQL.
+async function processMessage(pool, { channel, customerRaw, message }) {
   let result; let status = 'success';
   try {
     result = await askAI(message);
@@ -42,21 +45,23 @@ async function processMessage(conn, { channel, customerRaw, message }) {
     status = e.code === 'AI_TIMEOUT' || e.code === 'AI_QUOTA_EXCEEDED' ? 'fallback' : 'error';
     result = { response: fallbackMessage(), latency_ms: null };
   }
-  const [ins] = await conn.query(
-    `INSERT INTO ai_conversations
-     (channel, customer_ref, message, intent, intent_confidence, sentiment, response, latency_ms, status)
-     VALUES (?,?,?,?,?,?,?,?,?)`,
-    [channel, customerRaw ? hashRef(customerRaw) : null, message, result.intent || null,
-     result.intent_confidence ?? null, result.sentiment || null, result.response, result.latency_ms, status]
-  );
-  // Pesan uji dari playground (channel 'web') tidak dibuatkan keluhan, supaya inbox hanya berisi pelanggan asli.
-  if (result.intent === 'keluhan' && channel !== 'web') {
-    await conn.query('INSERT INTO complaints (conversation_id) VALUES (?)', [ins.insertId]);
-  }
+  const id = await pool.withTransaction(async (conn) => {
+    const [ins] = await conn.query(
+      `INSERT INTO ai_conversations
+       (channel, customer_ref, message, intent, intent_confidence, sentiment, response, latency_ms, status)
+       VALUES (?,?,?,?,?,?,?,?,?)`,
+      [channel, customerRaw ? hashRef(customerRaw) : null, message, result.intent || null,
+       result.intent_confidence ?? null, result.sentiment || null, result.response, result.latency_ms, status]
+    );
+    if (result.intent === 'keluhan' && channel !== 'web') {
+      await conn.query('INSERT INTO complaints (conversation_id) VALUES (?)', [ins.insertId]);
+    }
+    return ins.insertId;
+  });
   return {
-    id: ins.insertId, response: result.response, intent: result.intent || null,
+    id, response: result.response, intent: result.intent || null,
     intent_confidence: result.intent_confidence ?? null, sentiment: result.sentiment || null,
-    latency_ms: result.latency_ms ?? null, status,
+    latency_ms: result.latency_ms ?? null, response_mode: result.response_mode ?? null, status,
   };
 }
 

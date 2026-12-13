@@ -182,24 +182,25 @@ Asisten Roemah Craft mengelompokkan pesan pelanggan agar admin dapat menangani p
 | Sumber | Penggunaan |
 |---|---|
 | [Dataset intent](ai/intent_roemah_craft.csv) dan [dataset sentimen](ai/sentimen_roemah_craft.csv) | Contoh pesan simulasi yang disusun Bimo untuk pelatihan dan pengujian. |
+| [Workbook DS](dashboard-ds/Roemah_Craft_Dataset.xlsx) dan [skrip adaptasi](ai/siapkan_data_ds.py) | Nama produk, varian, dan SKU dari `Product_Master` serta kanal dari `Sales_Transaction` menjadi konteks contoh tambahan berlabel. Teks, intent, dan sentimen dibuat dari pola simulasi. |
 | [Katalog simulasi tim](backend/data/sim/items.json), [FAQ](ai/faq.json), dan Project Plan | Rujukan produk dan informasi usaha untuk jawaban asisten. Harga katalog adalah contoh simulasi. |
 | [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) dan [FAISS](https://github.com/facebookresearch/faiss) | Embedding dan pencarian vektor katalog/FAQ. |
 | [Dependensi API](ai/requirements.txt) dan [dependensi retrieval](ai/requirements-rag.txt) | Daftar library yang digunakan untuk serving dan pencarian semantik. |
 
 ### Perbandingan dan hasil evaluasi
 
-Konfigurasi Naive Bayes dibandingkan dengan macro-F1 validasi silang lima lipatan terstratifikasi pada data latih simulasi. Berikut pengaruh perubahan fitur dan smoothing pada model intent.
+Konfigurasi Naive Bayes dibandingkan dengan macro-F1 validasi silang lima lipatan pada data latih simulasi. Berikut hasil model intent setelah adaptasi workbook DS.
 
 | Fitur | Alpha | Macro-F1 validasi | Macro-F1 uji |
 |---|---:|---:|---:|
-| Unigram | 1 | 0.799 | 1.000 |
-| Unigram + bigram | 1 | 0.782 | 1.000 |
-| Unigram | 2 | 0.819 | 1.000 |
+| Unigram | 1 | 0.926 | 1.000 |
+| Unigram + bigram | 1 | 0.926 | 1.000 |
+| Unigram + bigram | 0.5 | 0.934 | 1.000 |
 
-Unigram dengan alpha 2 dipilih karena mendapat macro-F1 validasi tertinggi. Dibandingkan unigram alpha 1, kenaikannya 0.020. Data latih intent berisi 56 contoh, masing-masing 14 per kelas. Data latih sentimen berisi 20 contoh, masing-masing 10 per kelas. Keduanya memakai prior seragam tanpa resampling.
+Unigram + bigram dengan alpha 0,5 dipilih untuk intent berdasarkan macro-F1 validasi. Untuk sentimen, unigram dengan alpha 1 memperoleh macro-F1 validasi 0,900. Data latih akhir berisi 136 contoh intent dan 60 contoh sentimen. Contoh lama berbobot 1 dan contoh DS berbobot 0,125 untuk menjaga hasil regresi aplikasi.
 
-Pada split uji simulasi, model intent mencapai macro-F1 1.000 pada 8 pesan dan model sentimen mencapai macro-F1 1.000 pada 4 pesan. Beberapa skenario uji dipakai dalam iterasi pengembangan. Angka ini menggambarkan sampel simulasi kecil dan belum mengukur performa pada pesan pelanggan Roemah Craft.
+Workbook memuat 25 keluarga produk aktif. Lima keluarga dipisahkan untuk holdout dan diberi pola kalimat uji terpisah. Pada holdout DS, model lama dan model adaptasi sama-sama mencapai macro-F1 1,000 pada 20 contoh intent dan 10 contoh sentimen. Hasil ini mengukur pesan simulasi dan performa pada pesan pelanggan asli belum diukur.
 
 Pengujian lokal melalui `/chat` mencatat 108/108 skenario regresi dan 12/12 pertanyaan di luar konteks yang ditolak dengan sopan. Rincian skenario dan pengujian ada di [Skenario_Uji.csv](ai/Skenario_Uji.csv) dan [uji_ai.py](ai/uji_ai.py).
 
-Panduan menjalankan layanan AI bersama website tersedia di [AI-LOKAL.md](AI-LOKAL.md). Lihat [evaluasi model](ai/Evaluasi_Bimo.md) dan [bukti tugas Gen AI](BUKTI-TUGAS-BIMO.md).
+Panduan menjalankan FastAPI, menghubungkan Gemini, menyiapkan katalog dari Product_Master, dan mengulang adaptasi tersedia di [AI-LOKAL.md](AI-LOKAL.md). Katalog simulasi tetap berlabel simulasi sampai tim memverifikasi katalog dan harga. Lihat [evaluasi model](ai/Evaluasi_Bimo.md), [kontrak integrasi](INTEGRASI-AI-DS.md), dan [bukti tugas Gen AI](BUKTI-TUGAS-BIMO.md).

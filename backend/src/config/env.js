@@ -24,6 +24,7 @@ const env = {
     ownerContact: process.env.OWNER_CONTACT || 'hubungi pemilik toko secara langsung',
   },
   dsUrl: process.env.DS_SERVICE_URL || '',
+  dsKey: process.env.DS_SERVICE_KEY || '',
   telegram: {
     token: process.env.TELEGRAM_BOT_TOKEN || '',
     secret: process.env.TELEGRAM_WEBHOOK_SECRET || '',

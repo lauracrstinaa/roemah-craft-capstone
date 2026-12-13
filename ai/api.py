@@ -6,12 +6,13 @@ import math
 from evaluasi_model import TrainedModel
 from pathlib import Path
 
-from fastapi import FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field, field_validator
 
 from model_offline import features
-from knowledge import answer_with_context, retrieve
+from knowledge import CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
 
 
 class TextInput(BaseModel):
@@ -64,9 +65,10 @@ INTENT_PATTERNS = (
     )),
 )
 NEGATIVE_SIGNALS = re.compile(
-    r"\b(salah (?:ukuran|warna|desain)|meleset|tidak puas|kurang puas|nggak puas)\b"
+    r"\b(salah (?:ukuran|warna|desain)|meleset|(?:tidak|kurang|nggak|gak) sesuai|"
+    r"tidak puas|kurang puas|nggak puas|(?:saya|aku|kami) kecewa)\b"
 )
-POSITIVE_SIGNALS = re.compile(r"\bpuas\b")
+POSITIVE_SIGNALS = re.compile(r"\b(puas|sesuai (?:yang )?(?:(?:saya|aku|kami) )?(?:minta|pesan|inginkan))\b")
 
 REPLIES = {
     "informasi_produk": "Produk apa yang ingin kamu tanyakan? Admin bisa bantu cek pilihan dan ketersediaannya.",
@@ -125,15 +127,32 @@ class ChatResult(BaseModel):
     intent_confidence: float | None
     sentiment: str | None
     response: str
+    response_mode: str
 
 
-@app.post("/chat", response_model=ChatResult)
-def chat(payload: ChatInput, x_api_key: str | None = Header(default=None)):
+api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
+
+
+def require_service_key(x_api_key: str | None = Depends(api_key_header)):
     secret = os.environ.get("AI_SERVICE_KEY")
     if not secret:
         raise HTTPException(503, "AI_SERVICE_KEY belum dikonfigurasi.")
     if x_api_key is None or not compare_digest(secret.encode(), x_api_key.encode()):
         raise HTTPException(401, "API key tidak valid.")
+
+
+@app.get("/ready", dependencies=[Depends(require_service_key)])
+def readiness():
+    return {
+        "status": "ready",
+        "retrieval": "e5_faiss" if SEMANTIC_INDEX is not None else "lexical",
+        "generation_configured": generation_config() is not None,
+        "catalog": "simulation" if CATALOG_IS_SIMULATION else "approved",
+    }
+
+
+@app.post("/chat", response_model=ChatResult, dependencies=[Depends(require_service_key)])
+def chat(payload: ChatInput):
     text = payload.message.strip()
     if not text:
         raise HTTPException(422, "Pesan wajib diisi.")
@@ -141,13 +160,14 @@ def chat(payload: ChatInput, x_api_key: str | None = Header(default=None)):
     sentiment = None
     confidence = None
     reply = prediction.reply
+    response_mode = "template"
     words = set(features(text, False))
     if prediction.intent == "informasi_produk" and words & {"harga", "harganya", "berapa", "berapaan", "biaya"}:
         reply = ("Saya belum bisa memastikan harga produk yang kamu tanyakan. "
                  "Silakan hubungi admin Roemah Craft untuk harga sesuai produk dan variannya.")
     context = retrieve(text, prediction.intent)
     if context:
-        reply = answer_with_context(text, context)
+        reply, response_mode = answer_with_context(context)
     if prediction.intent == "keluhan":
         sentiment = predict_sentiment(TextInput(text=text)).sentiment
     if prediction.intent:
@@ -157,4 +177,4 @@ def chat(payload: ChatInput, x_api_key: str | None = Header(default=None)):
             weights = {label: math.exp(score - peak) for label, score in scores.items()}
             confidence = round(weights[prediction.intent] / sum(weights.values()), 4)
     return ChatResult(intent=prediction.intent, intent_confidence=confidence,
-                      sentiment=sentiment, response=reply)
+                      sentiment=sentiment, response=reply, response_mode=response_mode)
