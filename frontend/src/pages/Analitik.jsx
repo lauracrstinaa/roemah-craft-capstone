@@ -1,3 +1,4 @@
+import { Page } from '../components';
 import { useEffect, useState } from 'react';
 import api from '../api';
 import { Empty, Page, Stat } from '../components';
@@ -102,6 +103,14 @@ export default function Analitik() {
 
   return (
     <Page title="Analitik" subtitle="Dashboard dari tim Data Science.">
+      <div className="w-full overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-white">
+        <iframe
+          src="https://roemahcraftdashboard.streamlit.app/?embed=true"
+          title="Dashboard Analitik Roemah Craft"
+          className="w-full h-[680px] border-0"
+          loading="lazy"
+        />
+      </div>
       <BusinessOverview />
       <section className="card space-y-3">
         <h2>Prediksi stok tujuh hari</h2>
