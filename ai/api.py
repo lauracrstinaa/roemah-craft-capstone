@@ -47,6 +47,8 @@ produk katalog stok ketersediaan varian paket paketku pesanan pesan bayarnya ord
 pemesanan prebooking booking custom dp pembayaran pengiriman barang dikirim
 kemasan aksesori penjual komplain keluhan rusak refund retur kartu ucapan
 """.split())
+RENTAL_TERMS = {"sewa", "nyewa", "menyewa", "penyewaan"}
+SHOP_TERMS.update(RENTAL_TERMS)
 # Nama produk dan grup dari katalog ikut dikenali (bloombox, sewa, jasa, gerbera, ...),
 # supaya produk di luar buket tidak dianggap di luar konteks.
 GENERIC_CATALOG_WORDS = {"uang", "segar", "satuan", "kecil", "acara"}
@@ -69,6 +71,7 @@ INTENT_PATTERNS = (
     ("cara_pemesanan", re.compile(
         r"\b(?:pesan|order|booking)\b.*\b(?:minimal|berapa hari|bayarnya)\b"
     )),
+    ("informasi_produk", re.compile(r"\b(?:" + "|".join(sorted(RENTAL_TERMS)) + r")\b")),
     ("informasi_produk", re.compile(
         r"\b(?:udah|sudah|apakah)\s+(?:termasuk|include)\b"
     )),
@@ -171,7 +174,10 @@ def chat(payload: ChatInput):
     reply = prediction.reply
     response_mode = "template"
     words = set(features(text, False))
-    if prediction.intent == "informasi_produk" and words & {"harga", "harganya", "berapa", "berapaan", "biaya"}:
+    if prediction.intent == "informasi_produk" and words & RENTAL_TERMS:
+        reply = ("Saya bisa bantu cek katalog sewa Roemah Craft. Sebutkan nama perlengkapan atau variannya. "
+                 "Untuk tarif atau ketersediaan yang belum tercantum, silakan konfirmasi ke admin.")
+    elif prediction.intent == "informasi_produk" and words & {"harga", "harganya", "berapa", "berapaan", "biaya"}:
         reply = ("Saya belum bisa memastikan harga produk yang kamu tanyakan. "
                  "Silakan hubungi admin Roemah Craft untuk harga sesuai produk dan variannya.")
     context = retrieve(text, prediction.intent)
