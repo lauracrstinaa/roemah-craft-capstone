@@ -78,8 +78,40 @@ Halaman **Analitik** di aplikasi web sudah terhubung langsung ke dashboard inter
 
 ---
 
-Biarkan terminal ini tetap terbuka. Pastikan variabel `VITE_DS_DASHBOARD_URL=http://localhost:8501` sudah diatur di file `frontend/.env` agar dashboard tampil di halaman **Analitik**.
-Buka **http://localhost:5173** di browser.
+Jika `VITE_DS_DASHBOARD_URL` di `frontend/.env` kosong, halaman **Analitik** memakai URL embed di atas. Streamlit Community Cloud versi gratis "tidur" jika lama tidak dibuka; klik **Yes, get this app back up!**, tunggu sebentar, lalu refresh halaman.
+
+### Menjalankan layanan AI dan DS secara lokal
+
+Ringkasan penjualan, prediksi stok (DS), dan Asisten AI membutuhkan dua layanan Python. Jalankan dari root repositori di PowerShell, masing-masing di terminal terpisah.
+
+1. Siapkan virtualenv sekali saja (folder `.local/` sudah di-gitignore):
+   ```powershell
+   python -m venv .local/venv
+   .local/venv/Scripts/python -m pip install -r dashboard-ds/requirements-api.txt
+   ```
+2. Layanan DS (port 8002):
+   ```powershell
+   $env:DS_SERVICE_KEY = '<kunci-acak-ds>'
+   .local/venv/Scripts/python -m uvicorn ds_api:app --app-dir dashboard-ds --host 127.0.0.1 --port 8002
+   ```
+3. Layanan AI (port 8011). Tiga variabel `AI_GENERATION_*` bersifat opsional; tanpa itu asisten menjawab dari kutipan katalog/FAQ tanpa Gen AI:
+   ```powershell
+   $env:AI_SERVICE_KEY = '<kunci-acak-ai>'
+   $env:AI_GENERATION_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+   $env:AI_GENERATION_KEY = '<api-key-google-ai-studio>'
+   $env:AI_GENERATION_MODEL = 'gemini-3.1-flash-lite'
+   .local/venv/Scripts/python -m uvicorn api:app --app-dir ai --host 127.0.0.1 --port 8011
+   ```
+4. Isi `backend/.env` dengan kunci yang sama, lalu restart backend:
+   ```env
+   AI_SERVICE_URL=http://127.0.0.1:8011
+   AI_SERVICE_KEY=<kunci-acak-ai>
+   DS_SERVICE_URL=http://127.0.0.1:8002
+   DS_SERVICE_KEY=<kunci-acak-ds>
+   ```
+5. Cek dari folder `backend`: `GET http://localhost:4000/api/v1/health` harus menunjukkan `ai_service: ok`. Di **Asisten AI → Uji Asisten**, label **Gen AI dengan rujukan** berarti jawaban disusun oleh Gemini.
+
+Jangan commit API key. Simpan hanya di environment terminal atau file `.env` yang di-gitignore.
 
 ---
 
