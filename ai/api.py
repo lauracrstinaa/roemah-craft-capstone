@@ -12,7 +12,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field, field_validator
 
 from model_offline import features
-from knowledge import CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
+from knowledge import CATALOG, CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
 
 
 class TextInput(BaseModel):
@@ -47,6 +47,15 @@ produk katalog stok ketersediaan varian paket paketku pesanan pesan bayarnya ord
 pemesanan prebooking booking custom dp pembayaran pengiriman barang dikirim
 kemasan aksesori penjual komplain keluhan rusak refund retur kartu ucapan
 """.split())
+# Nama produk dan grup dari katalog ikut dikenali (bloombox, sewa, jasa, gerbera, ...),
+# supaya produk di luar buket tidak dianggap di luar konteks.
+GENERIC_CATALOG_WORDS = {"uang", "segar", "satuan", "kecil", "acara"}
+SHOP_TERMS |= {
+    word
+    for item, _, _ in CATALOG
+    for word in features(f"{item['product']} {item.get('item_group') or ''}", False)
+    if len(word) >= 4 and not word.isdigit() and word not in GENERIC_CATALOG_WORDS
+}
 UNRELATED_TERMS = set("""
 tiket kereta pesawat penerbangan hotel bioskop film sepakbola resep
 matematika kuadrat cuaca kripto bitcoin saham pemilu geopolitik

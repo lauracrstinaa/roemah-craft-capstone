@@ -9,6 +9,12 @@ const pool = mysql.createPool({
   database: env.db.database,
   waitForConnections: true,
   connectionLimit: 10,
+  // TiDB Cloud/MySQL memutus koneksi yang lama menganggur; tanpa ini pool
+  // memakai koneksi mati dan request gagal dengan ECONNRESET.
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
+  maxIdle: 2,
+  idleTimeout: 60000,
   charset: 'utf8mb4',
   dateStrings: true, // DATE/DATETIME kembali sebagai string
   supportBigNumbers: true,

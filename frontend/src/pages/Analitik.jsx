@@ -1,4 +1,3 @@
-import { Page } from '../components';
 import { useEffect, useState } from 'react';
 import api from '../api';
 import { Empty, Page, Stat } from '../components';
@@ -86,7 +85,7 @@ function BusinessOverview() {
 }
 
 export default function Analitik() {
-  const url = import.meta.env.VITE_DS_DASHBOARD_URL;
+  const url = import.meta.env.VITE_DS_DASHBOARD_URL || 'https://roemahcraftdashboard.streamlit.app/?embed=true';
   const [forecast, setForecast] = useState({ rows: null, meta: {}, error: '' });
 
   useEffect(() => {
@@ -105,7 +104,7 @@ export default function Analitik() {
     <Page title="Analitik" subtitle="Dashboard dari tim Data Science.">
       <div className="w-full overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-white">
         <iframe
-          src="https://roemahcraftdashboard.streamlit.app/?embed=true"
+          src={url}
           title="Dashboard Analitik Roemah Craft"
           className="w-full h-[680px] border-0"
           loading="lazy"
@@ -148,10 +147,6 @@ export default function Analitik() {
           </div>
         )}
       </section>
-      {url && (
-        <iframe title="Dashboard DS lanjutan" src={url} loading="lazy"
-          className="h-[calc(100vh-14.5rem)] w-full rounded-lg border border-line bg-white" />
-      )}
     </Page>
   );
 }
