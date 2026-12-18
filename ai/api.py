@@ -12,6 +12,7 @@ from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field, field_validator
 
 from model_offline import features
+from telegram_bot import make_telegram_webhook
 from knowledge import CATALOG, CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
 
 
@@ -193,3 +194,15 @@ def chat(payload: ChatInput):
             confidence = round(weights[prediction.intent] / sum(weights.values()), 4)
     return ChatResult(intent=prediction.intent, intent_confidence=confidence,
                       sentiment=sentiment, response=reply, response_mode=response_mode)
+
+
+def answer_telegram(message: str) -> str:
+    return chat(ChatInput(message=message)).response
+
+
+app.add_api_route(
+    "/telegram/webhook",
+    make_telegram_webhook(answer_telegram),
+    methods=["POST"],
+    include_in_schema=False,
+)
