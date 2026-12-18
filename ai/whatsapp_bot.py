@@ -3,13 +3,14 @@ import hmac
 import json
 import os
 from collections import OrderedDict
+from pathlib import Path
 from threading import Lock
 from time import monotonic
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from fastapi import APIRouter, Header, HTTPException, Query, Request as WebRequest
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import FileResponse, PlainTextResponse
 from starlette.concurrency import run_in_threadpool
 
 
@@ -39,6 +40,10 @@ def make_whatsapp_router(answer):
     completed = OrderedDict()
     processing = set()
     lock = Lock()
+
+    @router.get("/privacy")
+    def privacy_policy():
+        return FileResponse(Path(__file__).with_name("whatsapp_privacy.html"), media_type="text/html")
 
     @router.get("/webhook", response_class=PlainTextResponse)
     def verify_webhook(
