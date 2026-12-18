@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 
 from model_offline import features
 from telegram_bot import make_telegram_webhook
+from whatsapp_bot import make_whatsapp_router
 from knowledge import CATALOG, CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
 
 
@@ -196,13 +197,14 @@ def chat(payload: ChatInput):
                       sentiment=sentiment, response=reply, response_mode=response_mode)
 
 
-def answer_telegram(message: str) -> str:
+def answer_catalog(message: str) -> str:
     return chat(ChatInput(message=message)).response
 
 
 app.add_api_route(
     "/telegram/webhook",
-    make_telegram_webhook(answer_telegram),
+    make_telegram_webhook(answer_catalog),
     methods=["POST"],
     include_in_schema=False,
 )
+app.include_router(make_whatsapp_router(answer_catalog))
