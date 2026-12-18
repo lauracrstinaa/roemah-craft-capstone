@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 from collections import OrderedDict
 from pathlib import Path
@@ -12,6 +13,8 @@ from urllib.request import Request, urlopen
 from fastapi import APIRouter, Header, HTTPException, Query, Request as WebRequest
 from fastapi.responses import FileResponse, PlainTextResponse
 from starlette.concurrency import run_in_threadpool
+
+LOGGER = logging.getLogger("uvicorn.error")
 
 
 def send_whatsapp(phone_id, token, recipient, reply):
@@ -66,11 +69,19 @@ def make_whatsapp_router(answer):
                 value = change.get("value", {})
                 if change.get("field") != "messages" or value.get("metadata", {}).get("phone_number_id") != phone_id:
                     continue
+                for status in value.get("statuses", []):
+                    state = status.get("status")
+                    if state in ("sent", "delivered", "read", "failed"):
+                        codes = [item["code"] for item in status.get("errors", []) if type(item.get("code")) is int]
+                        LOGGER.info("WhatsApp delivery status=%s error_codes=%s", state, codes)
                 for message in value.get("messages", []):
                     message_id = message.get("id")
                     sender = message.get("from")
                     text = message.get("text", {}).get("body", "").strip()
-                    if not message_id or sender not in allowed_numbers or message.get("type") != "text" or not text:
+                    if not message_id or message.get("type") != "text" or not text:
+                        continue
+                    if sender not in allowed_numbers:
+                        LOGGER.info("WhatsApp text ignored because sender is not an allowed demo number")
                         continue
                     with lock:
                         if message_id in completed:
@@ -81,6 +92,7 @@ def make_whatsapp_router(answer):
                     try:
                         reply = answer(text) if len(text) <= 1000 else "Tolong ringkas pertanyaan hingga 1.000 karakter."
                         send_whatsapp(phone_id, token, sender, reply)
+                        LOGGER.info("WhatsApp accepted a catalog reply")
                         with lock:
                             completed[message_id] = monotonic()
                             while completed and (len(completed) > 2048 or next(iter(completed.values())) < monotonic() - 86400):
