@@ -1,12 +1,15 @@
-"""Daftarkan webhook bot khusus Roemah Craft tanpa menyimpan token."""
+"""Daftarkan webhook Telegram Roemah Craft dari CLI atau Render."""
 
 import getpass
 import json
+import logging
+import os
 import re
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 WEBHOOK_URL = "https://roemah-craft-ai.onrender.com/telegram/webhook"
+LOGGER = logging.getLogger("uvicorn.error")
 
 
 def telegram(token, method, **params):
@@ -23,6 +26,28 @@ def telegram(token, method, **params):
     if not result.get("ok"):
         raise SystemExit(f"Telegram menolak {method}.")
     return result["result"]
+
+
+def register_render_webhook():
+    token = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    if not token or os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/") + "/telegram/webhook" != WEBHOOK_URL:
+        return
+    secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token) or not re.fullmatch(r"[A-Za-z0-9_-]{32,256}", secret):
+        LOGGER.warning("Telegram webhook configuration is incomplete or invalid")
+        return
+    try:
+        current_url = telegram(token, "getWebhookInfo")["url"]
+        if current_url not in ("", WEBHOOK_URL):
+            LOGGER.warning("Telegram bot is already connected to a different webhook")
+            return
+        telegram(token, "setWebhook", url=WEBHOOK_URL, secret_token=secret, allowed_updates=["message"])
+        if telegram(token, "getWebhookInfo")["url"] == WEBHOOK_URL:
+            LOGGER.info("Telegram webhook registered for Roemah Craft")
+        else:
+            LOGGER.warning("Telegram webhook URL did not match after registration")
+    except (SystemExit, KeyError, TypeError):
+        LOGGER.warning("Telegram webhook registration failed")
 
 
 def main():

@@ -5,12 +5,15 @@ import json
 import math
 from evaluasi_model import TrainedModel
 from pathlib import Path
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field, field_validator
+from starlette.concurrency import run_in_threadpool
 
+from aktifkan_telegram import register_render_webhook
 from model_offline import features
 from telegram_bot import make_telegram_webhook
 from whatsapp_bot import make_whatsapp_router
@@ -36,7 +39,13 @@ class Result(BaseModel):
     status: str
 
 
-app = FastAPI(title="Roemah Craft AI Lokal", version="0.3.0")
+@asynccontextmanager
+async def lifespan(_app):
+    await run_in_threadpool(register_render_webhook)
+    yield
+
+
+app = FastAPI(title="Roemah Craft AI Lokal", version="0.3.0", lifespan=lifespan)
 artifacts = json.loads(Path(__file__).with_name("model_terlatih.json").read_text(encoding="utf-8"))
 intent_model = TrainedModel(artifacts["intent"])
 sentiment_model = TrainedModel(artifacts["sentimen"])
