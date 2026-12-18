@@ -4,6 +4,8 @@ from secrets import compare_digest
 from fastapi import Header, HTTPException, Response
 from pydantic import BaseModel, Field, StrictInt
 
+from shopping_guide import WELCOME
+
 
 class TelegramChat(BaseModel):
     id: StrictInt
@@ -59,7 +61,7 @@ def make_telegram_webhook(answer):
         elif str(chat_id) not in owner_ids:
             reply = "Bot ini khusus pemilik Roemah Craft. Kirim /id jika pengelola meminta ID Telegram kamu."
         elif command in {"/start", "/help"}:
-            reply = "Halo! Tanya saya tentang katalog Roemah Craft, misalnya Berapa harga buket snack varian 2?"
+            reply = WELCOME
         elif command:
             reply = "Kirim pertanyaan tentang katalog Roemah Craft, atau ketik /help."
         elif len(text) > 1000:

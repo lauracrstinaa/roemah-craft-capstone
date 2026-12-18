@@ -136,6 +136,38 @@ class IntegrasiGenAITest(unittest.TestCase):
         self.assertEqual(complaint["sentiment"], "negatif")
         self.assertIsNone(unknown["intent"])
 
+    def test_guides_uncertain_shoppers_without_calling_provider(self):
+        with patch("knowledge.urlopen") as provider:
+            undecided = self.ask("Saya bingung ingin yang mana")
+            custom = self.ask("Buat wisuda")
+            hello = self.ask("Hallo")
+            follow_up = self.ask("Makasih kak")
+        provider.assert_not_called()
+        self.assertIn("budget", undecided["response"])
+        self.assertIn("Bloombox", custom["response"])
+        self.assertTrue(hello["response"].startswith("Halo"))
+        self.assertTrue(follow_up["response"].startswith("Sama-sama"))
+
+    def test_budget_matches_real_products_and_honors_the_cap(self):
+        with patch("knowledge.urlopen") as provider:
+            picks = self.ask("buat wisuda, budget 150 ribu")
+            strict = self.ask("buket snack di bawah Rp150.000")
+            too_low = self.ask("Bloombox budget 20k")
+            unrelated = self.ask("rekomendasi tiket kereta, budget 150 ribu")
+        provider.assert_not_called()
+        self.assertEqual(picks["response_mode"], "reference")
+        self.assertIn("Buket Snack Varian 5: Rp150.000", picks["response"])
+        self.assertNotIn("Bloombox Tipe 1", picks["response"])
+        self.assertIn("Buket Snack Varian 4: Rp140.000", strict["response"])
+        self.assertNotIn("Varian 5", strict["response"])
+        self.assertIn("belum menemukan pilihan", too_low["response"])
+        self.assertIsNone(unrelated["intent"])
+
+    def test_direct_price_question_still_uses_catalog_retrieval(self):
+        with patch.dict(os.environ, {"AI_GENERATION_URL": ""}):
+            price = self.ask("Berapa harga Bloombox Tipe 2 buat hadiah?")
+        self.assertIn("Bloombox Tipe 2: Rp215.000", price["response"])
+
     def test_readiness_and_openapi_auth(self):
         self.assertEqual(self.client.get("/ready").status_code, 401)
         self.assertTrue(self.client.get("/ready", headers=self.headers).json()["generation_configured"])

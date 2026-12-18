@@ -15,6 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from aktifkan_telegram import register_render_webhook
 from model_offline import features
+from shopping_guide import WELCOME, guide_customer
 from telegram_bot import make_telegram_webhook
 from whatsapp_bot import make_whatsapp_router
 from knowledge import CATALOG, CATALOG_IS_SIMULATION, SEMANTIC_INDEX, answer_with_context, generation_config, retrieve
@@ -49,7 +50,7 @@ app = FastAPI(title="Roemah Craft AI Lokal", version="0.3.0", lifespan=lifespan)
 artifacts = json.loads(Path(__file__).with_name("model_terlatih.json").read_text(encoding="utf-8"))
 intent_model = TrainedModel(artifacts["intent"])
 sentiment_model = TrainedModel(artifacts["sentimen"])
-GREETINGS = {"halo", "hai", "hi", "hello", "halo kak", "hai kak", "halo min", "hai min", "selamat pagi", "selamat siang", "selamat sore", "selamat malam"}
+GREETINGS = {"halo", "hallo", "hai", "hi", "hello", "halo kak", "hallo kak", "hai kak", "halo min", "hai min", "selamat pagi", "selamat siang", "selamat sore", "selamat malam"}
 # Kata penanda dipakai untuk membatasi perutean demo pada pertanyaan seputar toko.
 SHOP_TERMS = set("""
 buket bouquet bunga bunganya mawar tulip kerajinan craft roemah hadiah hampers
@@ -110,7 +111,7 @@ def health():
 def predict_intent(payload: TextInput):
     words = features(payload.text, False)
     if " ".join(words) in GREETINGS:
-        return Result(status="greeting", reply="Halo! Ada yang bisa dibantu soal produk atau cara pemesanan Roemah Craft?")
+        return Result(status="greeting", reply=WELCOME)
     terms = set(words)
     has_shop_context = bool(terms & SHOP_TERMS) and not bool(terms & UNRELATED_TERMS)
     label = None
@@ -120,7 +121,7 @@ def predict_intent(payload: TextInput):
         if label is None:
             label = intent_model.predict(payload.text)
     if label is None:
-        return Result(status="fallback", reply="Boleh jelaskan pertanyaannya? Saya bisa membantu mengarahkan pertanyaan tentang Roemah Craft.")
+        return Result(status="fallback", reply="Aku bisa bantu cek harga, cari ide hadiah sesuai budget, atau jelaskan cara pesan. Coba ketik “budget 150 ribu” atau sebut nama produknya, Kak 🌷")
     return Result(status="ok", intent=label, reply=REPLIES[label])
 
 
@@ -185,6 +186,14 @@ def chat(payload: ChatInput):
     reply = prediction.reply
     response_mode = "template"
     words = set(features(text, False))
+    if prediction.status != "greeting" and prediction.intent != "keluhan" and not words & (UNRELATED_TERMS | RENTAL_TERMS):
+        guided = guide_customer(text)
+        if guided:
+            reply, response_mode = guided
+            return ChatResult(
+                intent="informasi_produk" if response_mode == "reference" else None,
+                intent_confidence=None, sentiment=None, response=reply, response_mode=response_mode,
+            )
     if prediction.intent == "informasi_produk" and words & RENTAL_TERMS:
         reply = ("Saya bisa bantu cek katalog sewa Roemah Craft. Sebutkan nama perlengkapan atau variannya. "
                  "Untuk tarif atau ketersediaan yang belum tercantum, silakan konfirmasi ke admin.")
