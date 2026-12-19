@@ -15,15 +15,25 @@ class SemanticIndex:
         self.tokenizer.enable_padding()
         self.lock = Lock()
         options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
+        options.intra_op_num_threads = 1
+        options.inter_op_num_threads = 1
+        # Bound peak memory on the CPU service during startup and inference.
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
+        options.add_session_config_entry("session.disable_prepacking", "1")
         self.session = ort.InferenceSession(
             str(model_directory / "model.onnx"),
             sess_options=options,
             providers=["CPUExecutionProvider"],
         )
-        vectors = self.encode([f"passage: {text}" for text in texts])
-        self.index = faiss.IndexFlatIP(vectors.shape[1])
-        self.index.add(vectors)
+        batch_size = 2
+        self.index = None
+        for start in range(0, len(texts), batch_size):
+            passages = [f"passage: {text}" for text in texts[start:start + batch_size]]
+            vectors = self.encode(passages)
+            if self.index is None:
+                self.index = faiss.IndexFlatIP(vectors.shape[1])
+            self.index.add(vectors)
 
     def encode(self, texts):
         with self.lock:
