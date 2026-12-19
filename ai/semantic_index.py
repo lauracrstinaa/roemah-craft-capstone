@@ -22,8 +22,15 @@ class SemanticIndex:
         options.enable_cpu_mem_arena = False
         options.enable_mem_pattern = False
         options.add_session_config_entry("session.disable_prepacking", "1")
+        model_path = model_directory / "model.onnx"
+        ort_path = model_directory / "model.ort"
+        if ort_path.is_file():
+            model_path = ort_path
+            options.add_session_config_entry("session.use_memory_mapped_ort_model", "1")
+            options.add_session_config_entry("session.use_ort_model_bytes_directly", "1")
+            options.add_session_config_entry("session.use_ort_model_bytes_for_initializers", "1")
         self.session = ort.InferenceSession(
-            str(model_directory / "model.onnx"),
+            str(model_path),
             sess_options=options,
             providers=["CPUExecutionProvider"],
         )
