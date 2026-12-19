@@ -18,6 +18,7 @@ class SemanticIndex:
         options.intra_op_num_threads = 1
         options.inter_op_num_threads = 1
         # Bound peak memory on the CPU service during startup and inference.
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
         options.enable_cpu_mem_arena = False
         options.enable_mem_pattern = False
         options.add_session_config_entry("session.disable_prepacking", "1")
