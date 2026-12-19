@@ -75,7 +75,7 @@ Halaman **Analitik** di aplikasi web sudah terhubung langsung ke dashboard inter
 
 - **URL Dashboard (Embed):** `https://roemahcraftdashboard.streamlit.app/?embed=true`
 - **URL Dashboard (Standalone):** `https://roemahcraftdashboard.streamlit.app/`
-- **DS API (FastAPI):** https://roemah-craft-ds-api.vercel.app
+- **DS API (FastAPI):** `https://roemah-craft-ds-api.vercel.app`
 
 ---
 
