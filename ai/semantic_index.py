@@ -15,15 +15,33 @@ class SemanticIndex:
         self.tokenizer.enable_padding()
         self.lock = Lock()
         options = ort.SessionOptions()
-        options.intra_op_num_threads = 2
+        options.intra_op_num_threads = 1
+        options.inter_op_num_threads = 1
+        # Bound peak memory on the CPU service during startup and inference.
+        options.graph_optimization_level = ort.GraphOptimizationLevel.ORT_DISABLE_ALL
+        options.enable_cpu_mem_arena = False
+        options.enable_mem_pattern = False
+        options.add_session_config_entry("session.disable_prepacking", "1")
+        model_path = model_directory / "model.onnx"
+        ort_path = model_directory / "model.ort"
+        if ort_path.is_file():
+            model_path = ort_path
+            options.add_session_config_entry("session.use_memory_mapped_ort_model", "1")
+            options.add_session_config_entry("session.use_ort_model_bytes_directly", "1")
+            options.add_session_config_entry("session.use_ort_model_bytes_for_initializers", "1")
         self.session = ort.InferenceSession(
-            str(model_directory / "model.onnx"),
+            str(model_path),
             sess_options=options,
             providers=["CPUExecutionProvider"],
         )
-        vectors = self.encode([f"passage: {text}" for text in texts])
-        self.index = faiss.IndexFlatIP(vectors.shape[1])
-        self.index.add(vectors)
+        batch_size = 2
+        self.index = None
+        for start in range(0, len(texts), batch_size):
+            passages = [f"passage: {text}" for text in texts[start:start + batch_size]]
+            vectors = self.encode(passages)
+            if self.index is None:
+                self.index = faiss.IndexFlatIP(vectors.shape[1])
+            self.index.add(vectors)
 
     def encode(self, texts):
         with self.lock:
